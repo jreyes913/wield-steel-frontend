@@ -1,4 +1,4 @@
-// The "New set" box under the blocks: a header bar, then the strip (passed as
+// The "New set" box under the blocks: a header bar, then the inputs (passed as
 // children: NewLiftSet or NewProgramSet).
 
 /** @param {{ children: import("react").ReactNode }} props */

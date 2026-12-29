@@ -1,6 +1,6 @@
-// One set of a lift, as a horizontal strip: its checkbox and number, then one cell
-// per exercise, left to right in the order they are performed. When the toolbar's
-// "Add exercise" is used on this set, an input cell appears at the right-hand end.
+// One set of a lift, as a column of its block: its checkbox and number, then its
+// exercises stacked in the order they are performed (more than one in a superset). When
+// the toolbar's "Add exercise" is used on this set, an input cell appears at the bottom.
 
 import { useState } from "react";
 import { createLiftSubset } from "../api.js";
@@ -24,7 +24,7 @@ import { showCell } from "../showCell.js";
  * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the lift.
  * @param {import("../types.js").OnError} [props.onError]
  */
-function LiftSetStrip({
+function LiftSetColumn({
   set,
   readOnly = false,
   isSelected,
@@ -126,4 +126,4 @@ function LiftSetStrip({
   );
 }
 
-export default LiftSetStrip;
+export default LiftSetColumn;

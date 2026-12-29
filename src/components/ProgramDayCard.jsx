@@ -1,7 +1,7 @@
 // One day of a program: a name bar (rename or delete the day) above its sets, in
 // collapsible blocks (sets with the same exercises; see blocks.js). A
 // toolbar on top acts on the ticked sets (add an exercise, copy, delete), and a
-// last strip adds a new set. Blocks start at A on every day.
+// last box adds a new set. Blocks start at A on every day.
 // readOnly (a friend's program): just the day's name and its blocks, with no buttons,
 // checkboxes or inputs, and the blocks can't be collapsed.
 
@@ -9,7 +9,7 @@ import { useState } from "react";
 import { updateProgramDay, deleteProgramDay, createProgramSet, deleteProgramSet } from "../api.js";
 import NewProgramSet from "./NewProgramSet.jsx";
 import NewSetBlock from "./NewSetBlock.jsx";
-import ProgramSetStrip from "./ProgramSetStrip.jsx";
+import ProgramSetColumn from "./ProgramSetColumn.jsx";
 import SetActionsToolbar from "./SetActionsToolbar.jsx";
 import SetBlock from "./SetBlock.jsx";
 import SetsSummary from "./SetsSummary.jsx";
@@ -23,7 +23,7 @@ import { useSetSelection } from "../setSelection.js";
  * @param {object} props
  * @param {import("../types.js").ProgramDay} props.day
  * @param {boolean} [props.readOnly]  A friend's program: no rename or delete, no toolbar,
- *   checkboxes, per-exercise buttons or new-set strip.
+ *   checkboxes, per-exercise buttons or new-set box.
  * @param {import("../types.js").Exercise[]} props.exercises
  * @param {import("../types.js").MuscleGroup[]} [props.muscleGroups]
  * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the program.
@@ -118,7 +118,7 @@ function ProgramDayCard({ day, readOnly = false, exercises, muscleGroups, onChan
           }
         >
           {block.sets.map((set) => (
-            <ProgramSetStrip
+            <ProgramSetColumn
               key={set.id}
               set={set}
               readOnly={readOnly}

@@ -78,7 +78,7 @@ src/
     cards.css         The white panels (.card, .chart).
     forms.css         Forms, inline forms, buttons.
     tables.css        Data tables and the toolbar above a day's sets.
-    blocks.css        Blocks, and the sets in them: one strip per set, read left to right.
+    blocks.css        Blocks, and the sets in them: sets as columns, left to right; supersets stacked.
     responsive.css    Tablet and phone adjustments.
     comparison.css    Lift detail page and the side-by-side comparison.
     calendar.css      The comparison date picker.
@@ -104,15 +104,15 @@ src/
   components/
     NavBar.jsx            Top navigation and Sign out button.
     ExerciseSelect.jsx    Exercise dropdown grouped by muscle group (used by lifts and programs).
-    NewLiftSet.jsx        The "New set" strip of a lift: one input cell that adds a new set.
-    LiftSetStrip.jsx      One lift set as a strip: checkbox + number, then its exercises left to right.
-    LiftSubsetCell.jsx    One exercise in a lift set's strip; Edit turns the cell into inputs.
+    NewLiftSet.jsx        The "New set" box of a lift: one input cell that adds a new set.
+    LiftSetColumn.jsx      One lift set as a column: checkbox + number, then its exercises stacked.
+    LiftSubsetCell.jsx    One exercise in a lift set's column; Edit turns the cell into inputs.
     LiftSetList.jsx       A lift's sets, in blocks; readOnly mode drops every button and input.
     SetActionsToolbar.jsx Bar above a day's sets: add exercise / copy / delete the ticked sets.
     SetBlock.jsx          One Block: header bar (letter, exercises, set count), "Select all sets" and its sets.
     SetsSummary.jsx       One-line summary of a day's exercise ratings (lift page and program days).
-    SetLead.jsx           A set's checkbox and number (shared by lift and program strips).
-    SubsetValues.jsx      An exercise's labelled numbers in a strip.
+    SetLead.jsx           A set's checkbox and number (shared by lift and program columns).
+    SubsetValues.jsx      An exercise's labelled numbers in a cell.
     SubsetFields.jsx      The exercise dropdown and number boxes of a cell being edited or added.
     NewSetBlock.jsx       The "New set" box under a day's blocks (shared by lifts and programs).
     CompareLiftPicker.jsx Card for choosing a past lift to compare against.
@@ -129,12 +129,12 @@ src/
     FriendBanner.jsx      "Viewing Alex's lift · read-only" bar on every friend view.
     ProgramDayCard.jsx    One program day: name bar plus its sets in blocks; readOnly mode
                           (a friend's program) drops every button, checkbox and input.
-    NewProgramSet.jsx     The "New set" strip of a program day.
-    ProgramSetStrip.jsx   One program set as a strip: checkbox + number, then its exercises left to right.
-    ProgramSubsetCell.jsx One exercise in a program set's strip; Edit turns the cell into inputs.
+    NewProgramSet.jsx     The "New set" box of a program day.
+    ProgramSetColumn.jsx   One program set as a column: checkbox + number, then its exercises stacked.
+    ProgramSubsetCell.jsx One exercise in a program set's column; Edit turns the cell into inputs.
 ```
 
-Lift and program components come in pairs (`LiftSetStrip`/`ProgramSetStrip`,
+Lift and program components come in pairs (`LiftSetColumn`/`ProgramSetColumn`,
 `LiftSubsetCell`/`ProgramSubsetCell`, `NewLiftSet`/`NewProgramSet`). They look alike but
 differ in their values (a plan has reps only, no RIR or weight) and API calls, so they are
 deliberately two simple components rather than one with many options. The parts that

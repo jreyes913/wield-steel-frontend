@@ -1,7 +1,7 @@
 // One block of sets (see blocks.js): a header bar with the block's letter, its
 // exercises and how many sets it has, above the block's sets (passed as children: one
-// strip per set). A collapsible block's header is a button that hides or shows them.
-// When the sets can be ticked, a "Select all sets" box sits above the strips.
+// column per set, left to right). A collapsible block's header is a button that hides or shows them.
+// When the sets can be ticked, a "Select all sets" box sits above the columns.
 
 import { useState } from "react";
 

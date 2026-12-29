@@ -1,6 +1,6 @@
-// The start of a set's strip: the checkbox that picks the set for the toolbar above
-// the blocks, and the set's number. It stays put while the set's exercises scroll.
-// Used by LiftSetStrip and ProgramSetStrip.
+// The head of a set's column: the checkbox that picks the set for the toolbar above
+// the blocks, and the set's number.
+// Used by LiftSetColumn and ProgramSetColumn.
 
 /**
  * @param {object} props
@@ -23,8 +23,7 @@ function SetLead({ set, readOnly = false, isSelected, onToggleSelected }) {
         </label>
       )}
       <span className="set-number">
-        <span className="visually-hidden">Set </span>
-        {set.position}
+        Set {set.position}
       </span>
     </div>
   );

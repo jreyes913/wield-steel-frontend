@@ -1,5 +1,6 @@
-/* Blocks: the sets with the same exercises. Each set is a strip that reads left to
-   right: tick box and number, then one cell per exercise. */
+/* Blocks: the sets with the same exercises, stacked down the page. Inside a block
+   the sets are columns that progress left to right; a superset's exercises stack
+   within each column. */
 
 .block {
   margin-bottom: var(--space-4);
@@ -70,28 +71,22 @@
   border: var(--border-width) solid var(--color-border);
 }
 
-/* Each block scrolls sideways on its own, so the page never does. The strips
-   measure themselves against it (cqi). */
+/* Each block scrolls sideways on its own, so the page never does. The set
+   columns measure themselves against it (cqi). */
 .set-scroll {
   container-type: inline-size;
   overflow-x: auto;
-
-  /* A focused control is never scrolled to where the pinned lead would cover it. */
-  scroll-padding-inline-start: var(--lead-width);
-
-  --lead-width: var(--set-number-width);
 }
 
-.set-scroll--editable {
-  --lead-width: calc(var(--tap) + var(--set-number-width));
-}
+/* A block is a row of sets, left to right. Every set column is as wide as the
+   others: three or so fit on a phone, and they stop growing on a wide screen. */
+.set-list {
+  --set-width: clamp(var(--subset-min), 100cqi / 3, var(--subset-max));
 
-/* Every cell is the same width, so cells line up down a block. Two fit across
-   when there is room for two, and they stop growing on a wide screen. */
-.set-list,
-.set--new {
-  --peek: 0px;
-  --cell-width: clamp(var(--subset-min), (100cqi - var(--lead-width) - var(--peek)) / 2, var(--subset-max));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  justify-content: start;
 
   width: max-content;
   min-width: 100%;
@@ -101,49 +96,43 @@
   list-style: none;
 }
 
-/* With more than two exercises, leave the edge of the next one showing, so it is
-   plain that the block scrolls. */
-.set-list:has(.subset:nth-child(3)) {
-  --peek: var(--space-6);
-}
-
-/* The new set has no column to line up with, so its one cell takes what it can. */
-.set--new {
-  --cell-width: min(100cqi - var(--lead-width), var(--subset-max));
-}
-
+/* The sets share their rows (the number, then one per exercise), so the same
+   superset exercise stays level from set to set. Rows nothing uses are empty. */
 .set {
-  display: flex;
-}
+  display: grid;
+  grid-row: span 25;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
 
-/* A heavier line where one set ends and the next begins. */
-.set + .set {
-  border-top: var(--border-heavy) solid var(--color-border);
-}
+  width: var(--set-width);
 
-/* The tick box and number stay in place while the exercises scroll. */
-.set-lead {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-
-  display: flex;
-  flex: none;
-  align-items: flex-start;
-
-  width: var(--lead-width);
-
-  background: var(--color-surface);
   border-right: var(--border-width) solid var(--color-border);
+}
+
+/* A column with inputs in it takes more room. */
+.set:has(.subset--form) {
+  width: var(--subset-max);
+}
+
+.set--new {
+  display: block;
+
+  width: min(100%, var(--subset-max));
+
+  background: var(--color-surface-raised);
+}
+
+.set-lead {
+  display: flex;
+  align-items: center;
+
+  min-height: var(--tap);
+
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .set--selected .set-lead {
   background: var(--color-selected);
-}
-
-.set--new,
-.set--new .set-lead {
-  background: var(--color-surface-raised);
 }
 
 /* The box is drawn small; the square around it is the touch target. */
@@ -164,13 +153,15 @@
 }
 
 .set-number {
-  flex: 1;
+  padding-inline: var(--space-2);
 
   font-size: var(--text-data);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: var(--tap);
-  text-align: center;
+}
+
+.set-lead .set-tick + .set-number {
+  padding-inline-start: 0;
 }
 
 .set-select-all {
@@ -183,13 +174,12 @@
   cursor: pointer;
 }
 
-/* The exercises share three rows (name, values, buttons), so the values stay level
-   across a set even when one name wraps onto more lines than its neighbours. */
+/* A superset's exercises stack inside their set, in the order they are performed. */
 .subset-list {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--cell-width);
-  grid-template-rows: repeat(3, auto);
+  grid-row: 2 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
 
   margin: 0;
   padding: 0;
@@ -199,14 +189,12 @@
 
 .subset {
   display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
 
   padding: var(--space-3) var(--space-2) var(--space-2);
 
-  border-right: var(--border-width) solid var(--color-border-subtle);
+  border-bottom: var(--border-width) solid var(--color-border-subtle);
 }
 
 .subset--form {
@@ -311,6 +299,7 @@
 }
 
 .set-empty {
+  grid-row: 2;
   margin: 0;
   padding: 0 var(--space-3);
 

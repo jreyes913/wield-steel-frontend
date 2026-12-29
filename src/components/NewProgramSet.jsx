@@ -1,4 +1,4 @@
-// The "New set" strip under a program day's blocks: one input cell that adds a new set
+// The "New set" box under a program day's blocks: one input cell that adds a new set
 // with its first exercise.
 
 import { useState } from "react";

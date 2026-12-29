@@ -1,4 +1,4 @@
-// One exercise inside a program set, shown as a cell of the set's strip on the program detail page.
+// One exercise inside a program set, shown as a cell of the set's column on the program detail page.
 // "Edit" turns the cell into inputs in place; Save or Cancel turns them back.
 // (Program subsets only have reps; there is no weight or RIR in a plan.)
 

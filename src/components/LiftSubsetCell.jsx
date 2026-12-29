@@ -1,4 +1,4 @@
-// One exercise inside a set, shown as a cell of the set's strip on the lift detail page.
+// One exercise inside a set, shown as a cell of the set's column on the lift detail page.
 // "Edit" turns the cell into inputs in place; Save or Cancel turns them back.
 
 import { useState } from "react";

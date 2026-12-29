@@ -2,12 +2,12 @@
 // The lift detail page uses it twice:
 // - normally (editable): a toolbar on top acts on the ticked sets (add an exercise,
 //   copy, delete), blocks can be collapsed, each exercise has Edit/Delete, and
-//   a last strip adds a new set;
+//   a last box adds a new set;
 // - readOnly: the historical comparison column. Blocks can't be collapsed, and no
 //   checkboxes, buttons or inputs are rendered.
 
 import { createLiftSet, deleteLiftSet } from "../api.js";
-import LiftSetStrip from "./LiftSetStrip.jsx";
+import LiftSetColumn from "./LiftSetColumn.jsx";
 import NewLiftSet from "./NewLiftSet.jsx";
 import NewSetBlock from "./NewSetBlock.jsx";
 import SetActionsToolbar from "./SetActionsToolbar.jsx";
@@ -83,7 +83,7 @@ function LiftSetList({ lift, readOnly = false, exercises, muscleGroups, onChange
           }
         >
           {block.sets.map((set) => (
-            <LiftSetStrip
+            <LiftSetColumn
               key={set.id}
               set={set}
               readOnly={readOnly}

@@ -1,4 +1,4 @@
-// An exercise's numbers inside a set's strip, each under its own label.
+// An exercise's numbers inside a set's cell, each under its own label.
 // Used by LiftSubsetCell and ProgramSubsetCell.
 
 /** @param {{ values: { label: string, value: number | string }[] }} props */
