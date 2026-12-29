@@ -1,4 +1,4 @@
-/* Data tables, and the toolbar above a sets table. */
+/* Data tables, and the toolbar above a day's sets. */
 
 .table-wrap {
   overflow-x: auto;
@@ -53,11 +53,6 @@
   text-align: right;
 }
 
-.data-table input.num,
-.data-table .num input {
-  text-align: right;
-}
-
 .data-table .actions {
   text-align: right;
   white-space: nowrap;
@@ -85,19 +80,11 @@
   padding: var(--space-1) var(--space-2);
 }
 
-.data-table input[type="number"] {
-  min-width: 70px;
-}
-
 .data-table select {
   min-width: 170px;
 }
 
-.data-table .set-cell {
-  white-space: nowrap;
-}
-
-/* Checkbox column: picks sets for the toolbar above the table. */
+/* A column holding a tick box. */
 .data-table .select-cell {
   padding-right: 0;
 }
@@ -117,7 +104,7 @@
   cursor: pointer;
 }
 
-/* Bar above a lifting day's block tables with the actions for the ticked sets. */
+/* Bar above a lifting day's blocks with the actions for the ticked sets. */
 .set-toolbar {
   display: flex;
   flex-wrap: wrap;

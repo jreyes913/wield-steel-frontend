@@ -1,4 +1,4 @@
-// Which sets are ticked in a lifting day's tables, for the actions toolbar above them.
+// Which sets are ticked in a lifting day, for the actions toolbar above its blocks.
 // Shared by the lift page and each program day.
 
 import { useState } from "react";

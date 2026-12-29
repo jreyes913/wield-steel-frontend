@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { displayName } from "../friendHelpers.js";
-import LiftSetsTable from "./LiftSetsTable.jsx";
+import LiftSetList from "./LiftSetList.jsx";
 
 /**
  * @param {object} props
@@ -52,7 +52,7 @@ function HistoricalLiftPanel({ lift, friend = null, onChangeDate, onRemove }) {
             <p className="lift-history-detail">Body weight: {lift.body_weight ?? "–"}</p>
           )}
           <h4>Sets</h4>
-          <LiftSetsTable lift={lift} readOnly />
+          <LiftSetList lift={lift} readOnly />
         </div>
       )}
     </section>

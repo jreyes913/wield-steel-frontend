@@ -13,8 +13,8 @@ import { exerciseLabel } from "../exerciseInfo.js";
  */
 function ExerciseSelect({ exercises, muscleGroups, value, onChange }) {
   return (
-    <select value={value} onChange={(event) => onChange(event.target.value)} required>
-      <option value="">Choose an exercise…</option>
+    <select aria-label="Exercise" value={value} onChange={(event) => onChange(event.target.value)} required>
+      <option value="">Exercise…</option>
       {muscleGroups.map((muscleGroup) => (
         <optgroup key={muscleGroup.id} label={muscleGroup.name}>
           {exercises

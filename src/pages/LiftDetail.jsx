@@ -16,7 +16,7 @@ import ApplyProgramForm from "../components/ApplyProgramForm.jsx";
 import CompareFriendLiftPicker from "../components/CompareFriendLiftPicker.jsx";
 import CompareLiftPicker from "../components/CompareLiftPicker.jsx";
 import HistoricalLiftPanel from "../components/HistoricalLiftPanel.jsx";
-import LiftSetsTable from "../components/LiftSetsTable.jsx";
+import LiftSetList from "../components/LiftSetList.jsx";
 import SetsSummary from "../components/SetsSummary.jsx";
 import { numberOrNull } from "../formHelpers.js";
 
@@ -235,7 +235,7 @@ function LiftDetail() {
 
           <h4>Sets</h4>
           <SetsSummary sets={lift.sets} exercises={exercises} />
-          <LiftSetsTable
+          <LiftSetList
             lift={lift}
             exercises={exercises}
             muscleGroups={muscleGroups}

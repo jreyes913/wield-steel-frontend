@@ -18,7 +18,7 @@
 
 .lift-layout--comparing {
   display: grid;
-  /* The past lift's table has no buttons or inputs, so it needs less room than
+  /* The past lift has no buttons or inputs, so it needs less room than
      the editable current lift. */
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: var(--space-5);
@@ -86,56 +86,4 @@
   color: var(--color-on-brand);
   background: var(--color-brand-hover);
   border-color: var(--color-brand-hover);
-}
-
-.lift-history .table-wrap {
-  margin-bottom: 0;
-}
-
-/* The read-only table has no buttons or inputs, so it can shrink to fit. */
-.data-table--read-only {
-  min-width: 0;
-}
-
-/* Tighter cells while comparing, so the editable table fits its column without
-   scrolling on a normal monitor. */
-.lift-layout--comparing .data-table th,
-.lift-layout--comparing .data-table td {
-  padding-left: var(--space-2);
-  padding-right: var(--space-2);
-}
-
-.lift-layout--comparing .data-table input[type="number"] {
-  min-width: 56px;
-}
-
-.lift-layout--comparing .data-table select {
-  min-width: 140px;
-}
-
-.lift-layout--comparing .blocks-table .col-num {
-  width: 5rem;
-}
-
-.lift-layout--comparing .blocks-table .col-actions {
-  width: 9.5rem;
-}
-
-.lift-layout--comparing .blocks-table.lift-sets-table {
-  min-width: 640px;
-}
-
-/* The past lift's numbers are plain text, so their columns can be narrower. */
-.lift-layout--comparing .blocks-table.data-table--read-only .col-num {
-  width: 4rem;
-}
-
-.lift-layout--comparing .blocks-table.data-table--read-only .col-set {
-  width: 3rem;
-}
-
-.app .lift-layout--comparing .data-table .actions button {
-  padding-left: var(--space-3);
-  padding-right: var(--space-3);
-  margin-left: var(--space-1);
 }

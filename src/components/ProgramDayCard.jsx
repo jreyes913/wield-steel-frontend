@@ -1,15 +1,15 @@
-// One day of a program: a name bar (rename or delete the day) above its sets, one
-// collapsible table per block (sets with the same exercises; see blocks.js). A
+// One day of a program: a name bar (rename or delete the day) above its sets, in
+// collapsible blocks (sets with the same exercises; see blocks.js). A
 // toolbar on top acts on the ticked sets (add an exercise, copy, delete), and a
-// last table adds a new set. Blocks start at A on every day.
+// last strip adds a new set. Blocks start at A on every day.
 // readOnly (a friend's program): just the day's name and its blocks, with no buttons,
 // checkboxes or inputs, and the blocks can't be collapsed.
 
 import { useState } from "react";
 import { updateProgramDay, deleteProgramDay, createProgramSet, deleteProgramSet } from "../api.js";
-import AddProgramSetFooter from "./AddProgramSetFooter.jsx";
+import NewProgramSet from "./NewProgramSet.jsx";
 import NewSetBlock from "./NewSetBlock.jsx";
-import ProgramSetGroup from "./ProgramSetGroup.jsx";
+import ProgramSetStrip from "./ProgramSetStrip.jsx";
 import SetActionsToolbar from "./SetActionsToolbar.jsx";
 import SetBlock from "./SetBlock.jsx";
 import SetsSummary from "./SetsSummary.jsx";
@@ -18,26 +18,12 @@ import { nextPosition } from "../formHelpers.js";
 import { useSetActions } from "../setActions.js";
 import { useSetSelection } from "../setSelection.js";
 
-// Every table in a day shares these column widths, so stacked tables line up.
-/** @param {{ readOnly: boolean }} props */
-function ProgramColumns({ readOnly }) {
-  return (
-    <colgroup>
-      {!readOnly && <col className="col-select" />}
-      <col className="col-set" />
-      <col />
-      <col className="col-num" />
-      {!readOnly && <col className="col-actions" />}
-    </colgroup>
-  );
-}
-
 /**
  * muscleGroups, onChanged and onError are only needed when it is editable.
  * @param {object} props
  * @param {import("../types.js").ProgramDay} props.day
  * @param {boolean} [props.readOnly]  A friend's program: no rename or delete, no toolbar,
- *   checkboxes, per-row buttons or new-set table.
+ *   checkboxes, per-exercise buttons or new-set strip.
  * @param {import("../types.js").Exercise[]} props.exercises
  * @param {import("../types.js").MuscleGroup[]} [props.muscleGroups]
  * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the program.
@@ -122,60 +108,43 @@ function ProgramDayCard({ day, readOnly = false, exercises, muscleGroups, onChan
           block={block}
           collapsible={!readOnly}
           forceOpen={block.sets.some((set) => set.id === selection.addingToSetId)}
+          selectAll={
+            readOnly
+              ? undefined
+              : {
+                  checked: selection.areAllSelected(block.sets),
+                  onChange: () => selection.toggleGroup(block.sets),
+                }
+          }
         >
-          <table className={readOnly ? "data-table blocks-table data-table--read-only" : "data-table blocks-table"}>
-            <ProgramColumns readOnly={readOnly} />
-            <thead>
-              <tr>
-                {!readOnly && (
-                  <th className="select-cell">
-                    <input
-                      type="checkbox"
-                      aria-label={`Select all sets in block ${block.label}`}
-                      checked={selection.areAllSelected(block.sets)}
-                      onChange={() => selection.toggleGroup(block.sets)}
-                    />
-                  </th>
-                )}
-                <th className="set-cell">Set</th>
-                <th>Exercise</th>
-                <th className="num">Reps</th>
-                {!readOnly && <th></th>}
-              </tr>
-            </thead>
-            {/* Each set is its own <tbody>, so its rows stay visually grouped. */}
-            {block.sets.map((set) => (
-              <ProgramSetGroup
-                key={set.id}
-                set={set}
-                readOnly={readOnly}
-                isSelected={selection.isSelected(set.id)}
-                onToggleSelected={() => selection.toggle(set.id)}
-                isAddingExercise={selection.addingToSetId === set.id}
-                onDoneAddingExercise={() => selection.setAddingToSetId(null)}
-                exercises={exercises}
-                muscleGroups={muscleGroups}
-                onChanged={onChanged}
-                onError={onError}
-              />
-            ))}
-          </table>
-        </SetBlock>
-      ))}
-
-      {!readOnly && (
-        <NewSetBlock>
-          <table className="data-table blocks-table">
-            <ProgramColumns readOnly={false} />
-            <AddProgramSetFooter
-              dayId={day.id}
-              position={nextPosition(day.sets)}
+          {block.sets.map((set) => (
+            <ProgramSetStrip
+              key={set.id}
+              set={set}
+              readOnly={readOnly}
+              isSelected={selection.isSelected(set.id)}
+              onToggleSelected={() => selection.toggle(set.id)}
+              isAddingExercise={selection.addingToSetId === set.id}
+              onDoneAddingExercise={() => selection.setAddingToSetId(null)}
               exercises={exercises}
               muscleGroups={muscleGroups}
               onChanged={onChanged}
               onError={onError}
             />
-          </table>
+          ))}
+        </SetBlock>
+      ))}
+
+      {!readOnly && (
+        <NewSetBlock>
+          <NewProgramSet
+            dayId={day.id}
+            position={nextPosition(day.sets)}
+            exercises={exercises}
+            muscleGroups={muscleGroups}
+            onChanged={onChanged}
+            onError={onError}
+          />
         </NewSetBlock>
       )}
     </div>

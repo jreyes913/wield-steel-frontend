@@ -56,7 +56,8 @@ src/
   friendRequests.js   The shared count of incoming friend requests (context + useFriendRequests hook).
   friendHelpers.js    Friends pages: displayName, shortDate, and the "no longer friends" message.
   formHelpers.js      Small form helpers: numberOrNull, todayAsDateString, nextPosition.
-  setSelection.js     useSetSelection: which sets are ticked in a sets table.
+  setSelection.js     useSetSelection: which sets are ticked in a day's sets.
+  showCell.js         Scrolls a set's cell into view when it turns into inputs.
   setActions.js       useSetActions: what Copy and Delete do to the ticked sets.
   blocks.js           Groups a day's sets into Blocks A, B, C… by their exercises (display only).
   chartSetup.js       Registers the Chart.js pieces our line charts use, and gives them the dark theme colours.
@@ -76,8 +77,8 @@ src/
     navigation.css    Top navigation bar.
     cards.css         The white panels (.card, .chart).
     forms.css         Forms, inline forms, buttons.
-    tables.css        Data tables and the toolbar above a sets table.
-    blocks.css        Blocks: one table per group of sets.
+    tables.css        Data tables and the toolbar above a day's sets.
+    blocks.css        Blocks, and the sets in them: one strip per set, read left to right.
     responsive.css    Tablet and phone adjustments.
     comparison.css    Lift detail page and the side-by-side comparison.
     calendar.css      The comparison date picker.
@@ -103,15 +104,17 @@ src/
   components/
     NavBar.jsx            Top navigation and Sign out button.
     ExerciseSelect.jsx    Exercise dropdown grouped by muscle group (used by lifts and programs).
-    AddLiftSetFooter.jsx  Bottom row of the lift table: inputs that add a new set.
-    LiftSetGroup.jsx      One set in the lift table: checkbox + number, exercise rows, add-exercise row.
-    LiftSubsetRow.jsx     One exercise row in a lift set; Edit turns its cells into inputs.
-    LiftSetsTable.jsx     A lift's sets table; readOnly mode drops every button and input.
-    SetActionsToolbar.jsx Bar above a sets table: add exercise / copy / delete the ticked sets.
-    SetBlock.jsx          One Block: header bar (letter, exercises, set count) above its table.
+    NewLiftSet.jsx        The "New set" strip of a lift: one input cell that adds a new set.
+    LiftSetStrip.jsx      One lift set as a strip: checkbox + number, then its exercises left to right.
+    LiftSubsetCell.jsx    One exercise in a lift set's strip; Edit turns the cell into inputs.
+    LiftSetList.jsx       A lift's sets, in blocks; readOnly mode drops every button and input.
+    SetActionsToolbar.jsx Bar above a day's sets: add exercise / copy / delete the ticked sets.
+    SetBlock.jsx          One Block: header bar (letter, exercises, set count), "Select all sets" and its sets.
     SetsSummary.jsx       One-line summary of a day's exercise ratings (lift page and program days).
-    SetLeadingCells.jsx   A set's checkbox and number cells (shared by lift and program set rows).
-    NewSetBlock.jsx       The "New set" box under a sets table (shared by lifts and programs).
+    SetLead.jsx           A set's checkbox and number (shared by lift and program strips).
+    SubsetValues.jsx      An exercise's labelled numbers in a strip.
+    SubsetFields.jsx      The exercise dropdown and number boxes of a cell being edited or added.
+    NewSetBlock.jsx       The "New set" box under a day's blocks (shared by lifts and programs).
     CompareLiftPicker.jsx Card for choosing a past lift to compare against.
     LiftDatePicker.jsx    Month calendar where only dates with a lift can be picked.
     HistoricalLiftPanel.jsx Green, read-only column showing the past lift being compared (mine or a
@@ -124,19 +127,20 @@ src/
                           route change); pages call refresh() after answering a request.
     CompareFriendLiftPicker.jsx Card for choosing a friend, then one of their lift dates, to compare with.
     FriendBanner.jsx      "Viewing Alex's lift · read-only" bar on every friend view.
-    ProgramDayCard.jsx    One program day: name bar plus a table of its sets; readOnly mode
+    ProgramDayCard.jsx    One program day: name bar plus its sets in blocks; readOnly mode
                           (a friend's program) drops every button, checkbox and input.
-    AddProgramSetFooter.jsx Bottom row of a program day's table: inputs that add a new set.
-    ProgramSetGroup.jsx   One set in a program day's table: checkbox + number, exercise rows, add row.
-    ProgramSubsetRow.jsx  One exercise row in a program set; Edit turns its cells into inputs.
+    NewProgramSet.jsx     The "New set" strip of a program day.
+    ProgramSetStrip.jsx   One program set as a strip: checkbox + number, then its exercises left to right.
+    ProgramSubsetCell.jsx One exercise in a program set's strip; Edit turns the cell into inputs.
 ```
 
-Lift and program components come in pairs (`LiftSetGroup`/`ProgramSetGroup`,
-`LiftSubsetRow`/`ProgramSubsetRow`, `AddLiftSetFooter`/`AddProgramSetFooter`). They look
-alike but differ in their columns (a plan has reps only, no RIR or weight) and API calls,
-so they are deliberately two simple components rather than one with many options. The
-parts that really are identical live in the shared files above (`SetLeadingCells`,
-`NewSetBlock`, `setActions.js`, `setSelection.js`).
+Lift and program components come in pairs (`LiftSetStrip`/`ProgramSetStrip`,
+`LiftSubsetCell`/`ProgramSubsetCell`, `NewLiftSet`/`NewProgramSet`). They look alike but
+differ in their values (a plan has reps only, no RIR or weight) and API calls, so they are
+deliberately two simple components rather than one with many options. The parts that
+really are identical live in the shared files above (`SetLead`, `SubsetValues`,
+`SubsetFields`, `NewSetBlock`, `setActions.js`, `setSelection.js`). Both kinds use the
+same layout classes, in `blocks.css`.
 
 ## Look and feel
 

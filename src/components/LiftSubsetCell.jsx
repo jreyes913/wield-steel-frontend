@@ -1,26 +1,25 @@
-// One exercise inside a set, shown as a table row on the lift detail page.
-// "Edit" turns the cells into inputs in place; Save or Cancel turns them back.
+// One exercise inside a set, shown as a cell of the set's strip on the lift detail page.
+// "Edit" turns the cell into inputs in place; Save or Cancel turns them back.
 
 import { useState } from "react";
 import { updateLiftSubset, deleteLiftSubset } from "../api.js";
-import ExerciseSelect from "./ExerciseSelect.jsx";
+import SubsetFields from "./SubsetFields.jsx";
+import SubsetValues from "./SubsetValues.jsx";
 import { formatWeight, numberOrNull } from "../formHelpers.js";
+import { showCell } from "../showCell.js";
 
 /**
  * exercises, muscleGroups, onChanged and onError are only needed when it is editable.
  * @param {object} props
  * @param {import("../types.js").LiftSubset} props.subset
- * @param {import("react").ReactNode} props.leadingCells  The set's checkbox and number
- *   cells (see SetLeadingCells), filled on its first exercise only.
  * @param {boolean} [props.readOnly]  The historical comparison: values only, no Edit or Delete.
  * @param {import("../types.js").Exercise[]} [props.exercises]
  * @param {import("../types.js").MuscleGroup[]} [props.muscleGroups]
  * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the lift.
  * @param {import("../types.js").OnError} [props.onError]
  */
-function LiftSubsetRow({
+function LiftSubsetCell({
   subset,
-  leadingCells,
   readOnly = false,
   exercises,
   muscleGroups,
@@ -64,66 +63,44 @@ function LiftSubsetRow({
 
   if (readOnly || !isEditing) {
     return (
-      <tr>
-        {leadingCells}
-        <td>{subset.exercise.name}</td>
-        <td className="num">{subset.reps ?? "–"}</td>
-        <td className="num">{subset.rir ?? "–"}</td>
-        <td className="num">{formatWeight(subset.weight)}</td>
+      <li className="subset">
+        <span className="subset-exercise">{subset.exercise.name}</span>
+        <SubsetValues
+          values={[
+            { label: "Reps", value: subset.reps ?? "–" },
+            { label: "RIR", value: subset.rir ?? "–" },
+            { label: "Weight", value: formatWeight(subset.weight) },
+          ]}
+        />
         {!readOnly && (
-          <td className="actions">
+          <div className="subset-actions">
             <button type="button" onClick={() => setIsEditing(true)}>Edit</button>
             <button type="button" className="danger" onClick={handleDelete}>Delete</button>
-          </td>
+          </div>
         )}
-      </tr>
+      </li>
     );
   }
 
   return (
-    <tr>
-      {leadingCells}
-      <td>
-        <ExerciseSelect
-          exercises={exercises}
-          muscleGroups={muscleGroups}
-          value={selectedExerciseId}
-          onChange={setSelectedExerciseId}
-        />
-      </td>
-      <td className="num">
-        <input
-          type="number"
-          step="1"
-          aria-label="Reps"
-          value={reps}
-          onChange={(e) => setReps(e.target.value)}
-        />
-      </td>
-      <td className="num">
-        <input
-          type="number"
-          step="1"
-          aria-label="RIR"
-          value={rir}
-          onChange={(e) => setRir(e.target.value)}
-        />
-      </td>
-      <td className="num">
-        <input
-          type="number"
-          step="any"
-          aria-label="Weight"
-          value={weight}
-          onChange={(e) => setWeight(e.target.value)}
-        />
-      </td>
-      <td className="actions">
+    <li className="subset subset--form" ref={showCell}>
+      <SubsetFields
+        exercises={exercises}
+        muscleGroups={muscleGroups}
+        exerciseId={selectedExerciseId}
+        onExerciseChange={setSelectedExerciseId}
+        numbers={[
+          { label: "Reps", step: "1", value: reps, onChange: setReps },
+          { label: "RIR", step: "1", value: rir, onChange: setRir },
+          { label: "Weight", step: "any", value: weight, onChange: setWeight },
+        ]}
+      />
+      <div className="subset-actions">
         <button type="button" className="primary" onClick={handleSave}>Save</button>
         <button type="button" onClick={() => setIsEditing(false)}>Cancel</button>
-      </td>
-    </tr>
+      </div>
+    </li>
   );
 }
 
-export default LiftSubsetRow;
+export default LiftSubsetCell;

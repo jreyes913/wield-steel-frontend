@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getExercises, getFriend, getFriendLift } from "../api.js";
 import FriendBanner from "../components/FriendBanner.jsx";
-import LiftSetsTable from "../components/LiftSetsTable.jsx";
+import LiftSetList from "../components/LiftSetList.jsx";
 import SetsSummary from "../components/SetsSummary.jsx";
 import { displayName, friendLoadError } from "../friendHelpers.js";
 
@@ -76,7 +76,7 @@ function FriendLiftPage() {
 
       <h4>Sets</h4>
       <SetsSummary sets={lift.sets} exercises={exercises} />
-      <LiftSetsTable lift={lift} readOnly />
+      <LiftSetList lift={lift} readOnly />
     </div>
   );
 }

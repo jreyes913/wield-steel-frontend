@@ -1,4 +1,4 @@
-// Bar at the top of a sets table with the actions for the ticked sets.
+// Bar above a day's blocks with the actions for the ticked sets.
 // Adding an exercise needs exactly one set; copy and delete work on any number.
 
 /**

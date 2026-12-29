@@ -1,10 +1,9 @@
-// The bottom of the lift table: a row of inputs that adds a new set (with its
-// first exercise). It returns a <tfoot> so the form lives inside the same table
-// as the sets it adds to.
+// The "New set" strip under a lift's blocks: one input cell that adds a new set
+// with its first exercise.
 
 import { useState } from "react";
 import { createLiftSet } from "../api.js";
-import ExerciseSelect from "./ExerciseSelect.jsx";
+import SubsetFields from "./SubsetFields.jsx";
 import { numberOrNull } from "../formHelpers.js";
 
 /**
@@ -16,7 +15,7 @@ import { numberOrNull } from "../formHelpers.js";
  * @param {import("../types.js").OnChanged} props.onChanged  Reloads the lift.
  * @param {import("../types.js").OnError} props.onError  Shows a message on the page.
  */
-function AddLiftSetFooter({ liftId, position, exercises, muscleGroups, onChanged, onError }) {
+function NewLiftSet({ liftId, position, exercises, muscleGroups, onChanged, onError }) {
   const [selectedExerciseId, setSelectedExerciseId] = useState("");
   const [reps, setReps] = useState("");
   const [rir, setRir] = useState("");
@@ -51,51 +50,30 @@ function AddLiftSetFooter({ liftId, position, exercises, muscleGroups, onChanged
   }
 
   return (
-    <tfoot>
-      <tr className="new-row">
-        <td className="select-cell"></td>
-        <td className="set-cell"><strong>New</strong></td>
-        <td>
-          <ExerciseSelect
+    <div className="set set--new">
+      <div className="set-lead">
+        <span className="set-number">New</span>
+      </div>
+      <div className="subset-list">
+        <div className="subset subset--form">
+          <SubsetFields
             exercises={exercises}
             muscleGroups={muscleGroups}
-            value={selectedExerciseId}
-            onChange={setSelectedExerciseId}
+            exerciseId={selectedExerciseId}
+            onExerciseChange={setSelectedExerciseId}
+            numbers={[
+              { label: "Reps", step: "1", value: reps, onChange: setReps },
+              { label: "RIR", step: "1", value: rir, onChange: setRir },
+              { label: "Weight", step: "any", value: weight, onChange: setWeight },
+            ]}
           />
-        </td>
-        <td className="num">
-          <input
-            type="number"
-            step="1"
-            aria-label="Reps"
-            value={reps}
-            onChange={(e) => setReps(e.target.value)}
-          />
-        </td>
-        <td className="num">
-          <input
-            type="number"
-            step="1"
-            aria-label="RIR"
-            value={rir}
-            onChange={(e) => setRir(e.target.value)}
-          />
-        </td>
-        <td className="num">
-          <input
-            type="number"
-            step="any"
-            aria-label="Weight"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-          />
-        </td>
-        <td className="actions">
-          <button type="button" className="primary" onClick={handleAddSet}>Add set</button>
-        </td>
-      </tr>
-    </tfoot>
+          <div className="subset-actions">
+            <button type="button" className="primary" onClick={handleAddSet}>Add set</button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
-export default AddLiftSetFooter;
+export default NewLiftSet;

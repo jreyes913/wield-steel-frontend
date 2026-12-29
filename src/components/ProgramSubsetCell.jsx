@@ -1,27 +1,26 @@
-// One exercise inside a program set, shown as a table row on the program detail page.
-// "Edit" turns the cells into inputs in place; Save or Cancel turns them back.
+// One exercise inside a program set, shown as a cell of the set's strip on the program detail page.
+// "Edit" turns the cell into inputs in place; Save or Cancel turns them back.
 // (Program subsets only have reps; there is no weight or RIR in a plan.)
 
 import { useState } from "react";
 import { updateProgramSubset, deleteProgramSubset } from "../api.js";
-import ExerciseSelect from "./ExerciseSelect.jsx";
+import SubsetFields from "./SubsetFields.jsx";
+import SubsetValues from "./SubsetValues.jsx";
 import { numberOrNull } from "../formHelpers.js";
+import { showCell } from "../showCell.js";
 
 /**
  * exercises, muscleGroups, onChanged and onError are only needed when it is editable.
  * @param {object} props
  * @param {import("../types.js").ProgramSubset} props.subset
- * @param {import("react").ReactNode} props.leadingCells  The set's checkbox and number
- *   cells (see SetLeadingCells), filled on its first exercise only.
  * @param {boolean} [props.readOnly]  A friend's program: values only, no Edit or Delete.
  * @param {import("../types.js").Exercise[]} [props.exercises]
  * @param {import("../types.js").MuscleGroup[]} [props.muscleGroups]
  * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the program.
  * @param {import("../types.js").OnError} [props.onError]
  */
-function ProgramSubsetRow({
+function ProgramSubsetCell({
   subset,
-  leadingCells,
   readOnly = false,
   exercises,
   muscleGroups,
@@ -59,46 +58,38 @@ function ProgramSubsetRow({
 
   if (!isEditing) {
     return (
-      <tr>
-        {leadingCells}
-        <td>{subset.exercise.name}</td>
-        <td className="num">{subset.reps ?? "–"}</td>
+      <li className="subset">
+        <span className="subset-exercise">{subset.exercise.name}</span>
+        <SubsetValues
+          values={[{ label: "Reps", value: subset.reps ?? "–" }]}
+        />
         {!readOnly && (
-          <td className="actions">
+          <div className="subset-actions">
             <button type="button" onClick={() => setIsEditing(true)}>Edit</button>
             <button type="button" className="danger" onClick={handleDelete}>Delete</button>
-          </td>
+          </div>
         )}
-      </tr>
+      </li>
     );
   }
 
   return (
-    <tr>
-      {leadingCells}
-      <td>
-        <ExerciseSelect
-          exercises={exercises}
-          muscleGroups={muscleGroups}
-          value={selectedExerciseId}
-          onChange={setSelectedExerciseId}
-        />
-      </td>
-      <td className="num">
-        <input
-          type="number"
-          step="1"
-          aria-label="Reps"
-          value={reps}
-          onChange={(e) => setReps(e.target.value)}
-        />
-      </td>
-      <td className="actions">
+    <li className="subset subset--form" ref={showCell}>
+      <SubsetFields
+        exercises={exercises}
+        muscleGroups={muscleGroups}
+        exerciseId={selectedExerciseId}
+        onExerciseChange={setSelectedExerciseId}
+        numbers={[
+          { label: "Reps", step: "1", value: reps, onChange: setReps },
+        ]}
+      />
+      <div className="subset-actions">
         <button type="button" className="primary" onClick={handleSave}>Save</button>
         <button type="button" onClick={() => setIsEditing(false)}>Cancel</button>
-      </td>
-    </tr>
+      </div>
+    </li>
   );
 }
 
-export default ProgramSubsetRow;
+export default ProgramSubsetCell;

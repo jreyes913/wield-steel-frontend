@@ -52,6 +52,12 @@
   --width-wide: 1440px;
   --width-prose: 68ch;
 
+  /* A set's strip: the set number, and how narrow or wide an exercise's cell may be.
+     The minimum lets two cells fit across a 390px phone. */
+  --set-number-width: 2.5rem;
+  --subset-min: 7.75rem;
+  --subset-max: 14rem;
+
   /* ---- Fonts ---- (loaded in index.html) */
   --font-heading: "Poppins", sans-serif;
   --font-subheading: "Parkinsans", sans-serif;
