@@ -5,75 +5,63 @@ import LegalPage from "../components/LegalPage.jsx";
 /** The Privacy Policy page (draft until a lawyer has reviewed it). */
 function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="2026-11-07">
+    <LegalPage title="Privacy Policy" updated="2026-12-30">
+      <p>
+        Wield Steel is a tool a coach uses to record and evaluate their athletes&apos; training.
+        Only coaches have accounts. Athletes do not sign in: their coach enters their data,
+        controls it, and decides what to show them.
+      </p>
+
       <h2>What we store</h2>
       <ul>
-        <li>Your sign-in: your email address and a password (held by AWS Cognito, not by us in plain text).</li>
-        <li>Your profile: username, first and last name, date of birth, gender and height, all optional except the username.</li>
-        <li>
-          Your training: lifts you log (date, body weight, sets, reps, RIR and weights) and the
-          programs you build. A program is private until you make it public.
-        </li>
-        <li>Programs a coach sends you, with the coach who sent them.</li>
-        <li>
-          If you coach, your private groups of athletes (a name and who is in it). Only you see
-          them; the athletes never do.
-        </li>
-        <li>Your friendships: who you have sent requests to, who sent requests to you, who you are friends with, and who you have blocked.</li>
-        <li>Your coaching links: who has asked to coach you or who you asked to coach, who coaches you, who you coach, and whether you let a coach see your body weight.</li>
+        <li>The coach&apos;s sign-in: an email address and a password (held by AWS Cognito, not by us in plain text), and their name.</li>
+        <li>About each athlete, as entered by their coach: name, and optionally date of birth, gender and height.</li>
+        <li>Each athlete&apos;s training: sessions (date, body weight, sets, planned and performed reps, RIR and weights) and the programs assigned to them.</li>
+        <li>The coach&apos;s private notes about athletes and sessions, their programs, and their groups of athletes.</li>
         <li>
           Technical records: our server logs each request&apos;s time, the kind of request, the
-          result and your account number, never what you sent. We also count recent attempts
-          on a few actions to stop abuse.
+          result and an account number, never what was sent. We also count recent attempts on a
+          few actions to stop abuse.
         </li>
-        <li>Your browser keeps your sign-in tokens so you stay signed in.</li>
+        <li>The coach&apos;s browser keeps their sign-in tokens so they stay signed in.</li>
       </ul>
-      <p>We do not use advertising or analytics trackers, and we do not sell your data.</p>
+      <p>We do not use advertising or analytics trackers, and we do not sell data.</p>
 
       <h2>Who can see it</h2>
       <ul>
-        <li>Only you can see your body weight, date of birth, gender, height and progress charts.</li>
+        <li>An athlete&apos;s data can be seen by the coach who entered it, and by no other coach.</li>
         <li>
-          Your accepted friends can see your username, your name, your public programs and your
-          logged lifts (sets, reps, RIR and weights) but never your body weight or profile details.
-          Programs you have not made public are not shown to friends. You
-          can hide your lifts from a particular friend.
+          Athletes see their progress only when their coach shows it to them. The progress report
+          made for this leaves out the coach&apos;s notes and other athletes.
         </li>
         <li>
-          A coach you have accepted can see your username, your name, your public programs and your
-          logged lifts (sets, reps, RIR and weights), read-only. They see your body weight only
-          if you allow it for that coach, and never your date of birth, gender or height. Nobody
-          becomes your coach unless you accept their request. You can stop sharing body weight,
-          or end coaching, at any time on the Coaching page, and they lose access straight away.
-          Anything a coach has already seen or noted down is outside our control.
+          Anything a coach prints, exports or shows on their screen is then in their hands and
+          outside our control.
         </li>
-        <li>
-          A coach can send a program into your programs without asking each time, as long as you
-          have accepted them as your coach. It appears marked with their name, is kept in sync with
-          the coach&apos;s own program (so it changes when they change it), and you cannot edit it
-          or make it public; only you and the coach can see it. You can delete it from your list.
-          If the coach deletes their program, you stop being coached by them, or either of you
-          blocks the other or deletes their account, you keep a copy of the program as it was. It
-          then stops updating and stays private.
-        </li>
-        <li>People who are not your friends or coaches cannot see your data. Someone you have blocked cannot find you by username.</li>
-        <li>
-          Exercises you add to the shared exercise list can be seen by all users, and are not
-          removed when you delete your account.
-        </li>
+        <li>Exercises added to the shared exercise list can be seen by every coach, and are not removed when an account is deleted.</li>
         <li>Our hosting provider (Amazon Web Services) stores and processes the data for us.</li>
       </ul>
 
-      <h2>Download or delete your data</h2>
+      <h2>Athletes&apos; permission and requests</h2>
       <p>
-        On the Profile page, &quot;Download my data&quot; saves everything stored about you as a
-        file, and &quot;Delete my account&quot; permanently deletes your profile, lifts,
-        programs, friendships, coaching links and sign-in. Friends and coaches then simply stop seeing you. Database backups
-        may keep copies for a limited time after deletion [retention period to be confirmed].
+        A coach must have each athlete&apos;s permission to record their data, or a parent&apos;s
+        or guardian&apos;s permission for a minor. If you are an athlete (or a parent or
+        guardian) and want to see, correct or delete what is stored about you, ask your coach.
+        The coach handles these requests: they can export one athlete&apos;s data as a file and
+        delete the athlete permanently.
+      </p>
+
+      <h2>Download or delete data</h2>
+      <p>
+        On an athlete&apos;s page a coach can export or delete that athlete. On the Profile page,
+        &quot;Download all data&quot; saves everything the coach holds as a file, and &quot;Delete
+        my account&quot; permanently deletes all athletes, sessions, notes, programs and the
+        coach&apos;s sign-in. Database backups may keep copies for a limited time after deletion
+        [retention period to be confirmed].
       </p>
 
       <h2>Contact</h2>
-      <p>Questions about your data: [support email address to be decided].</p>
+      <p>Questions about data: [support email address to be decided].</p>
     </LegalPage>
   );
 }

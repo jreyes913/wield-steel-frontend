@@ -1,7 +1,8 @@
-# Workout Tracker (web)
+# Wield Steel (web)
 
-A small React frontend for the workout tracker API. Sign in with an invited
-Cognito account, then log lifts, view progress charts, and manage programs.
+A small React frontend for the Wield Steel API: a tool for a coach to record and evaluate their
+athletes' training. Only coaches sign in. Athletes are records the coach keeps; they have no
+account, and see their progress only when the coach shows them the progress report.
 
 ## Run it locally
 
@@ -47,100 +48,73 @@ The old `execute-api` address still answers and bypasses the WAF; don't use it.
 jsconfig.json         Editor settings: lets VS Code understand imports, JSX and the JSDoc types.
 src/
   main.jsx            Starts the app: configures Amplify, loads the styles, adds the router.
-  App.jsx             Login wall, navigation bar, and the list of routes. Every page except
-                      Lifts is loaded the first time it is opened (see "Bundle size").
+  App.jsx             Login wall, coach check, navigation bar and routes. Every page except
+                      Athletes is loaded the first time it is opened (see "Bundle size").
   api.js              Every backend call, built on one shared request() helper.
-  types.js            JSDoc types for the backend's data (Lift, LiftSet, LiftSubset, Program...).
-                      Hover a value in VS Code to see its fields.
-  usernameDefault.js  Swaps the auto-generated username for the email handle (before the @) after sign-in.
-  friendRequests.js   The shared count of incoming friend requests (context + useFriendRequests hook).
-  friendHelpers.js    Friends pages: displayName, shortDate, and the "no longer friends" message.
-  formHelpers.js      Small form helpers: numberOrNull, todayAsDateString, nextPosition.
+  types.js            JSDoc types for the backend's data.
+  sessionEntry.js     The rules for logging: what each box starts with, what counts as unsaved,
+                      planned against performed.
+  useResults.js       The state of a session being logged: typed values, Save set, Save all.
+  unsaved.js          The warning before unsaved entries are lost.
+  athleteStats.js     The roster numbers and flags, put into words.
+  programFields.js    The boxes of a planned exercise: reps, RIR, weight or % 1RM.
+  useExercises.js     Loads the exercise list and muscle groups.
+  formHelpers.js      Small helpers: parsing typed numbers, dates, JSON downloads.
   setSelection.js     useSetSelection: which sets are ticked in a day's sets.
-  showCell.js         Scrolls a set's cell into view when it turns into inputs.
   setActions.js       useSetActions: what Copy and Delete do to the ticked sets.
+  showCell.js         Scrolls a set's cell into view when it turns into inputs.
   blocks.js           Groups a day's sets into Blocks A, B, C… by their exercises (display only).
-  chartSetup.js       Registers the Chart.js pieces our line charts use, and gives them the dark theme colours.
-  glossary.js         The plain-language explanations of lifting terms, chart metrics and
-                      exercise ratings.
-  exerciseInfo.js     Difficulty and Complexity helpers: dropdown labels, and summarizeSets
-                      (average difficulty, fatigue score, complexity counts).
+  chartSetup.js       Registers the Chart.js pieces the charts use, with the dark theme colours.
+  glossary.js         Plain-language explanations of lifting terms, roster numbers and metrics.
+  exerciseInfo.js     Difficulty and Complexity helpers.
+  pages/
+    Athletes.jsx      The roster: flagged athletes first, add athlete, groups, archived.
+    Athlete.jsx       One athlete: log a session, numbers, charts, sessions, programs, notes,
+                      edit, archive, export, delete.
+    LiftDetail.jsx    One session: log it, change its sets, compare with a past lift, note it.
+    Report.jsx        The progress report to show an athlete, on screen or printed.
+    Programs.jsx      List of programs + form to create one.
+    ProgramDetail.jsx One program: assigned athletes, name and dates, days.
+    Exercises.jsx     Every exercise with its Difficulty and Complexity (read-only).
+    Profile.jsx       The coach's name; download all data; delete the account.
+    GetStarted.jsx    How to use the app and what the words mean.
+    Privacy.jsx       Privacy Policy (public, draft). Terms.jsx is the Terms of Service.
   components/
-    LegalPage.jsx, SiteFooter.jsx   Layout of the public legal pages, and the footer linking to them.
+    CoachGate.jsx     Asks the backend whether the sign-in is a coach before showing anything.
+    NavBar.jsx, LegalPage.jsx, SiteFooter.jsx
+    Athletes:  AthleteForm, AthletePicker, ManageGroups, GroupFilter, AssignedAthletes,
+               LogSession, KeyNumbers, NotesList
+    Sessions:  LiftSetList, LiftSetColumn, LiftSubsetCell, SubsetEntry, NewLiftSet,
+               SessionSummary, ApplyProgramForm, ProgramDaySelect, CompareLiftPicker,
+               LiftDatePicker, HistoricalLiftPanel
+    Programs:  ProgramDayCard, ProgramSetColumn, ProgramSubsetCell, NewProgramSet
+    Shared:    SetBlock, SetLead, SetActionsToolbar, SetsSummary, SubsetValues, SubsetFields,
+               NewSetBlock, ExerciseSelect
+    Charts:    BodyWeightChart, StrengthChart, DailyMaxChart
   styles/
     index.css         Imports the files below, in the order they apply. Keep that order.
-    amplify.css       The part of Amplify UI's stylesheet the sign-in page needs.
-    tokens.css        The brand guide's dark palette, spacing and fonts, plus the colours the app uses The type scale (--text-*), border and tap-size tokens are here too.
-                      (the only place the brand is set). The site is dark only, with no rounded corners.
-    signin.css        Sign-in page overrides.
-    base.css          Reset, layout, headings, focus ring, error/success/empty-state boxes.
-    navigation.css    Top navigation bar.
-    cards.css         The white panels (.card, .chart).
-    forms.css         Forms, inline forms, buttons.
-    tables.css        Data tables and the toolbar above a day's sets.
-    blocks.css        Blocks, and the sets in them: sets as columns, left to right; supersets stacked.
-    responsive.css    Tablet and phone adjustments.
-    comparison.css    Lift detail page and the side-by-side comparison.
-    calendar.css      The comparison date picker.
-    guide.css         The Get Started page.
-    exercises.css     The exercise-ratings summary line.
-    friends.css       The Friends page and the "Viewing … read-only" banner.
-    legal.css         Legal pages and the site footer.
-  pages/
-    Lifts.jsx         List of lifts + form to log one.
-    LiftDetail.jsx    One lift: edit/delete it, its sets, add sets, apply a program day,
-                      compare it side by side with a past lift.
-    Progress.jsx      Page holding the two charts.
-    Programs.jsx      List of programs + form to create one.
-    ProgramDetail.jsx One program: edit it and manage its days.
-    Exercises.jsx     Every exercise with its Difficulty and Complexity, by muscle group (read-only).
-    Profile.jsx       View and edit my profile; download my data; delete my account.
-    Privacy.jsx       Privacy Policy (public, draft). Terms.jsx is the Terms of Service.
-    Friends.jsx       My username, add a friend, requests in and out, and my friends.
-    FriendDetail.jsx  One friend: their programs and lifts (read-only).
-    FriendLift.jsx    A friend's lift, read-only, without body weight.
-    FriendProgram.jsx A friend's program, read-only.
-    GetStarted.jsx    How to use the app, then lifting terms and chart metrics explained.
-  components/
-    NavBar.jsx            Top navigation and Sign out button.
-    ExerciseSelect.jsx    Exercise dropdown grouped by muscle group (used by lifts and programs).
-    NewLiftSet.jsx        The "New set" box of a lift: one input cell that adds a new set.
-    LiftSetColumn.jsx      One lift set as a column: checkbox + number, then its exercises stacked.
-    LiftSubsetCell.jsx    One exercise in a lift set's column; Edit turns the cell into inputs.
-    LiftSetList.jsx       A lift's sets, in blocks; readOnly mode drops every button and input.
-    SetActionsToolbar.jsx Bar above a day's sets: add exercise / copy / delete the ticked sets.
-    SetBlock.jsx          One Block: header bar (letter, exercises, set count), "Select all sets" and its sets.
-    SetsSummary.jsx       One-line summary of a day's exercise ratings (lift page and program days).
-    SetLead.jsx           A set's checkbox and number (shared by lift and program columns).
-    SubsetValues.jsx      An exercise's labelled numbers in a cell.
-    SubsetFields.jsx      The exercise dropdown and number boxes of a cell being edited or added.
-    NewSetBlock.jsx       The "New set" box under a day's blocks (shared by lifts and programs).
-    CompareLiftPicker.jsx Card for choosing a past lift to compare against.
-    LiftDatePicker.jsx    Month calendar where only dates with a lift can be picked.
-    HistoricalLiftPanel.jsx Green, read-only column showing the past lift being compared (mine or a
-                          friend's; a friend's has no body weight line).
-    ApplyProgramForm.jsx  Pick a program and day to apply to a lift.
-    BodyWeightChart.jsx   Body weight line chart.
-    StrengthChart.jsx     Strength line chart with exercise/metric/date pickers.
-    DefaultUsername.jsx   Renders nothing; runs usernameDefault.js once after sign-in.
-    FriendRequestsProvider.jsx Loads the incoming-request count for the nav badge (on load and on every
-                          route change); pages call refresh() after answering a request.
-    CompareFriendLiftPicker.jsx Card for choosing a friend, then one of their lift dates, to compare with.
-    FriendBanner.jsx      "Viewing Alex's lift · read-only" bar on every friend view.
-    ProgramDayCard.jsx    One program day: name bar plus its sets in blocks; readOnly mode
-                          (a friend's program) drops every button, checkbox and input.
-    NewProgramSet.jsx     The "New set" box of a program day.
-    ProgramSetColumn.jsx   One program set as a column: checkbox + number, then its exercises stacked.
-    ProgramSubsetCell.jsx One exercise in a program set's column; Edit turns the cell into inputs.
+    tokens.css        The brand guide's dark palette, spacing, fonts and type scale (the only
+                      place the brand is set). Dark only, with no rounded corners.
+    athletes.css      Roster, athlete page, groups, notes.
+    logging.css       Entry boxes, unsaved marking, save bar, planned against performed, report.
+    print.css         Prints the progress report black on white.
+    ...               One file per part of the app; each says what it covers at the top.
 ```
 
-Lift and program components come in pairs (`LiftSetColumn`/`ProgramSetColumn`,
-`LiftSubsetCell`/`ProgramSubsetCell`, `NewLiftSet`/`NewProgramSet`). They look alike but
-differ in their values (a plan has reps only, no RIR or weight) and API calls, so they are
-deliberately two simple components rather than one with many options. The parts that
-really are identical live in the shared files above (`SetLead`, `SubsetValues`,
-`SubsetFields`, `NewSetBlock`, `setActions.js`, `setSelection.js`). Both kinds use the
-same layout classes, in `blocks.css`.
+## Logging a session
+
+"Log a session" creates the lift and applies the chosen program day in one request. Every
+subset's reps, RIR and weight are always-open boxes. A subset with nothing saved is prefilled
+with its targets (and the last weight used when there is no target weight). Prefilled and typed
+values are drawn dashed and marked "Not saved" until **Save set** or **Save all** sends them to
+`PUT /lifts/{id}/results`. Leaving with entries that aren't saved asks first. Enter moves to the
+next box. Emptying a set's reps and saving marks it skipped.
+
+## Coaches only
+
+After sign-in the app calls `GET /me`. A sign-in with no coach record gets 403, and the app shows
+the backend's message and a Sign out button. Coaches are added by hand in the database (see the
+backend README).
 
 ## Look and feel
 
@@ -170,13 +144,13 @@ props. When the backend adds a field, add it to `types.js`.
 To check the whole project for type errors from the terminal (this downloads TypeScript temporarily and adds nothing to the project):
 
 ```
-npx -p typescript tsc -p jsconfig.json
+npx -p typescript@5 tsc -p jsconfig.json
 ```
 
 ## Bundle size
 
-- **Pages load on demand.** `App.jsx` uses `React.lazy`, so only the Lifts page ships in the
-  first download. Chart.js is only fetched when Progress is opened.
+- **Pages load on demand.** `App.jsx` uses `React.lazy`, so only the Athletes page ships in the
+  first download. Chart.js is only fetched when an athlete's page is opened.
 - **The sign-in page is most of what's left.** Amplify's Authenticator (with its state
   machine, QR-code and form libraries) is about 400 kB of the first download. It wraps the
   whole app, so everyone needs it before anything else shows.
@@ -187,118 +161,56 @@ npx -p typescript tsc -p jsconfig.json
 
 ## How a request flows
 
-Take "log a lift" as an example:
+Take "add an athlete" as an example:
 
-1. On `Lifts.jsx`, the form's submit handler calls `createLift({ date, body_weight })`
-   (imported from `api.js`). Pages never call `fetch` themselves.
-2. `createLift` calls the shared `request("POST", "/lifts", fields)` in `api.js`.
-3. `request()` asks Amplify for the current session (`fetchAuthSession()`, which
-   refreshes an expired token automatically) and sends the call with
-   `Authorization: Bearer <access token>`.
-4. The call goes to CloudFront, where the WAF screens it (see "Where the API
-   lives" below), and is passed on to API Gateway. API Gateway checks the token,
-   then the Lambda reads the user's identity **from the token**. That is why the
-   frontend never sends an `athlete_id`.
-5. The Lambda replies with JSON. On success `request()` returns it. On failure
-   (`{"error": ...}` or API Gateway's `{"message": ...}`) it throws an `Error` with
-   that message.
-6. Back in the page, a `try/catch` stores any error message in state (shown on the
-   page), and on success the page reloads its data so the screen shows what the
-   backend actually saved.
+1. On `Athletes.jsx`, the form's submit handler calls `createAthlete(fields)` (from `api.js`).
+   Pages never call `fetch` themselves.
+2. `createAthlete` calls the shared `request("POST", "/athletes", fields)`.
+3. `request()` asks Amplify for the current session (`fetchAuthSession()`, which refreshes an
+   expired token) and sends the call with `Authorization: Bearer <access token>`.
+4. The call goes to CloudFront, where the WAF screens it (see "Where the API lives"), then to
+   API Gateway, which checks the token. The Lambda works out which coach is signed in **from the
+   token**, so the frontend never sends a coach id.
+5. The Lambda replies with JSON. On failure (`{"error": ...}` or API Gateway's
+   `{"message": ...}`) `request()` throws an `Error` with that message.
+6. The page shows the error, or reloads so the screen shows what was actually saved.
 
-Every page follows the same shape: `loading` and `error` state, a `load...()`
-function called from `useEffect`, and a reload after each create, edit or delete.
+Pages follow the same shape: `loading` and `error` state, a `load()` called from `useEffect`, and
+a reload after each change. A page about one athlete or lift is keyed by its id, so one athlete's
+data is never shown under another's name.
 
 ## Add a new API call
 
-In `src/api.js`, add one exported function next to the related ones, with a JSDoc comment
-naming the argument and result types (add the type to `src/types.js` if it is new):
-
-```js
-/**
- * @param {Id} somethingId
- * @returns {Promise<Something>}
- */
-export const getSomething = (somethingId) => request("GET", `/something/${somethingId}`);
-```
-
-Send empty optional fields as `null`, not `""` (see `numberOrNull` in `formHelpers.js`).
+In `src/api.js`, add one exported function next to the related ones, with a JSDoc comment naming
+the argument and result types (add the type to `src/types.js` if it is new). Send empty optional
+fields as `null`, not `""`.
 
 ## Add a new page
 
-1. Create `src/pages/MyPage.jsx`. Copy a simple page such as `Lifts.jsx` and keep
-   the same pattern: `loading` and `error` state, a `load...()` function called
-   from `useEffect`, and a reload after every change.
-2. In `src/App.jsx`, load it with `lazy` (next to the other pages) and add a route
-   inside `<Routes>`:
-   ```jsx
-   const MyPage = lazy(() => import("./pages/MyPage.jsx"));
-   ...
-   <Route path="/my-page" element={<MyPage />} />
-   ```
-3. To put it in the navigation, add a link in `src/components/NavBar.jsx`:
-   ```jsx
-   <NavLink to="/my-page">My page</NavLink>
-   ```
-4. If it needs data the backend doesn't expose yet, add the API call first (above).
+1. Create `src/pages/MyPage.jsx`, following a simple page such as `Programs.jsx`.
+2. In `src/App.jsx`, load it with `lazy` and add a `<Route>`.
+3. To put it in the navigation, add a link in `src/components/NavBar.jsx`.
 
 ## Backend behavior worth knowing
 
-- Anything that isn't the signed-in user's comes back as 404.
-- Friends can read your programs and logged lifts, never change them, and see only your name
-  and username. Their lifts never include `body_weight`, and nothing from the friend endpoints
-  includes DOB, gender, height or `cognito_sub`. Someone who isn't an accepted friend (no
-  request, pending, declined or blocked) gets 404 from every `/athletes/{id}/…` call.
-- Usernames are 3 to 30 of a-z 0-9 . _ -, stored lowercase and unique (409 "That username is
-  taken"). The default is the email handle; a taken one gets a number (alex, alex2…). Friend
-  and block lookups by username ignore case.
-- "Hide my lifts" is one-way and per friend. A friend who hid their lifts from you looks like
-  a friend with none: `/athletes/{id}/lifts` is `[]` and a single lift is 404. Programs stay visible.
-- Blocking removes any friendship or request. The blocked athlete is never told: sending them
-  a request gets "No athlete with that username". Unblocking restores nothing.
-- A program too big to copy in one transaction (over 1,000 days, sets and exercises together) is
-  refused with a 422 and a message saying so.
-- Copying a friend's program makes an independent program of your own, named
-  `"<name> (from <friend>)"`, with no dates.
-- A request you sent that was declined still shows as pending in Sent requests, so declining
-  is never revealed. Cancelling it removes the row.
-- `PUT` changes only the fields you send.
-- Deletes remove everything underneath (deleting a lift removes its sets and subsets).
+- Anything that belongs to another coach comes back as 404.
+- `PUT` changes only the fields you send. `PUT /lifts/{id}/results` needs reps, RIR and weight
+  for every subset it names, and saves all of them or none.
+- A program day's targets are copied into the lift. Changing the program later changes nothing
+  already logged. A lift follows one day only (409 for another).
+- Deleting a large athlete or account can answer 202; `api.js` repeats the request until done.
 - `reps` and `rir` are whole numbers; `weight` can be a decimal; dates are `YYYY-MM-DD`.
-- Browsers send an `OPTIONS` "preflight" before each API call. The Lambda answers
-  those with `204` before checking sign-in, and API Gateway needs an unauthorized
-  `OPTIONS /{proxy+}` route. Without both, every call fails with "Failed to fetch".
+- The API allows GET, POST, PUT and DELETE only (CORS).
 
 ## Legal pages
 
 `/privacy` and `/terms` are routed outside the sign-in wall in `App.jsx`, so they open without an
-account. They are linked under the sign-in form and from a footer on every page. Both are marked
-"Draft: have a lawyer review before launch." and contain placeholders for the support email,
-backup retention and governing law. Sign-up stays hidden (`hideSignUp`) until the owner decides
-otherwise.
+account. Both carry a "Last updated" date (change `updated` on the `LegalPage` whenever the text
+changes) and are marked "Draft: have a lawyer review before launch.", with placeholders for the
+support email, backup retention and governing law. Sign-up stays hidden (`hideSignUp`).
 
 ## Staging
 
 Give the Amplify staging branch its own branch environment variables: `VITE_API_URL`,
 `VITE_USER_POOL_ID` and `VITE_USER_POOL_CLIENT_ID`, pointing at the staging API and Cognito pool.
 Locally, put the same three in `.env.local`. Don't put real user data in staging.
-
-## Coaching
-
-The Coaching page (`/coaching`) lets me ask to coach someone by username, accept or decline coaches,
-choose whether each coach sees my body weight, and open the athletes I coach
-(`/coaching/:athleteId`, with lift and program pages). Those pages are read-only and reuse the
-friend banner. See `src/pages/Coaching.jsx` and the backend README. The Privacy Policy and Terms
-(`src/pages/Privacy.jsx`, `Terms.jsx`) describe coaching and carry a "Last updated" date: change
-`updated` on the `LegalPage` whenever the text changes.
-
-Programs are private until the owner ticks "Public" on the program page (friends and coaches
-then see it; friends can copy it). A coach opens a program's page and uses "Send to my athletes"
-(`SendProgram.jsx`) to give each ticked athlete a program that follows it. The athlete sees it
-marked "from <coach> · synced" on Programs, read-only and always private; it changes when the
-coach's program changes. If the coach deletes it or coaching ends, the athlete keeps a frozen,
-still-private copy. A friend's copy (Copy to my programs) is a clean copy with no syncing.
-
-Coaches can sort their athletes into private groups on the Coaching page (a "Groups" section only creates and deletes
-groups; athletes are put in or taken out with "Add to group" and the × beside each athlete). A group filter (`GroupFilter.jsx`) narrows "Athletes I coach" and
-the "Send to my athletes" panel; "Select all" ticks the athletes the filter shows.

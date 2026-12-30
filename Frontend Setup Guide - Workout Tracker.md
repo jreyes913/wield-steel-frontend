@@ -2,6 +2,10 @@
 
 A complete, step-by-step record of how to set up the Workout Tracker website: a React app that signs users in with Cognito, talks to the backend API, and is hosted on AWS Amplify. Written so someone who has never built a website can follow it, and so the same steps can be reused for another project. It assumes the backend from **Backend Setup Guide - Workout Tracker.md** already exists.
 
+> **Historical record.** This guide describes the first version of the site, where people logged
+> their own training. The app is now for coaches only, and its pages have changed: see
+> [README.md](README.md) for what it does today.
+
 ---
 
 ## Table of Contents

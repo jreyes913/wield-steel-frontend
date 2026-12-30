@@ -1,5 +1,5 @@
-// The plain-language explanations shown on the Get Started page and beside the
-// Progress charts. Keep every entry short: say what it is, then what it means for you.
+// The plain-language explanations shown on the Get Started page and beside the strength
+// charts. Keep every entry short: say what it is, then what it means for you.
 // The strength formulas below match the backend (wield-steel-backend/src/strength.py).
 
 /** @typedef {{ term: string, meaning: string }} Entry */
@@ -9,7 +9,7 @@ export const TERMS = [
   { term: "Rep", meaning: "One full movement of an exercise, such as one squat." },
   {
     term: "Set",
-    meaning: "A group of reps done without rest. Sets are numbered in the order you did them.",
+    meaning: "A group of reps done without rest. Sets are numbered in the order they were done.",
   },
   {
     term: "Superset",
@@ -24,25 +24,30 @@ export const TERMS = [
   {
     term: "Weight",
     meaning:
-      "What you lifted. The app has no units, so use one (kg or lb) and keep to it. Decimals are fine.",
+      "What was lifted. The app has no units, so use one (kg or lb) and keep to it. Decimals are fine.",
   },
   {
     term: "RIR (reps in reserve)",
     meaning:
-      "Reps you could still have done. 0 means failure; 2 means you stopped with two left. Whole numbers only.",
+      "Reps the athlete could still have done. 0 means failure; 2 means they stopped with two left. Whole numbers only.",
   },
   {
     term: "1RM (one-rep max)",
-    meaning: "The most weight you could lift for a single rep.",
+    meaning: "The most weight someone could lift for a single rep.",
   },
   {
     term: "Body weight",
-    meaning: "Your own weight on the day, as a whole number. Optional; it feeds the Body weight chart.",
+    meaning: "The athlete's own weight on the day, as a whole number. Optional; it feeds the Body weight chart.",
   },
   {
     term: "Program",
     meaning:
-      "A plan: named days (such as Leg day), each with planned sets and reps. A plan has no weight or RIR.",
+      "A plan: named days (such as Leg day), each with planned sets: reps, RIR and a weight or % 1RM. Assign it to the athletes who follow it.",
+  },
+  {
+    term: "% 1RM",
+    meaning:
+      "A planned weight as a share of the athlete's best estimated 1RM from the 90 days before the session. It becomes a weight when the day is applied, and stays blank without an estimate.",
   },
 ];
 
@@ -53,7 +58,7 @@ export const TERMS = [
  * @type {Record<string, string>}
  */
 export const METRIC_HELP = {
-  weight: "The weight you lifted in each set.",
+  weight: "The weight lifted in each set.",
   e1rm: "The 1RM this set suggests: weight × (1 + (reps + RIR) ÷ 30). RIR above 3 uses ÷ 40. Needs RIR 0–5.",
   daily_1rm: "The day's best estimated 1RM. One point per day.",
   intensity: "Set weight ÷ that day's 1RM. 0.8 means 80% of your best that day.",
@@ -84,3 +89,24 @@ export const FATIGUE_SCORE = {
 
 /** @type {Entry[]} */
 export const EXERCISE_TERMS = [DIFFICULTY, COMPLEXITY, FATIGUE_SCORE];
+
+// ---------- The roster ----------
+// The numbers and limits match the backend (wield-steel-backend/src/roster.py and config.py).
+
+/** @type {Entry[]} */
+export const ROSTER_TERMS = [
+  { term: "Main exercise", meaning: "The one logged on the most days in the last 8 weeks." },
+  {
+    term: "Trend",
+    meaning:
+      "Best estimated 1RM of the main exercise in the last 28 days against the 28 days before. Blank if either has none.",
+  },
+  {
+    term: "Completion",
+    meaning:
+      "Of the planned sets (with target reps) in sessions of the last 28 days, the share with reps filled in. It cannot see a session that was skipped and never logged.",
+  },
+  { term: "Flag: no session", meaning: "Nothing logged in the last 10 days, or ever." },
+  { term: "Flag: strength down", meaning: "The trend is down 5% or more." },
+  { term: "Flag: planned sets", meaning: "Completion is below 80%." },
+];

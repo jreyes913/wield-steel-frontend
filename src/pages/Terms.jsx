@@ -5,50 +5,46 @@ import LegalPage from "../components/LegalPage.jsx";
 /** The Terms of Service page (draft until a lawyer has reviewed it). */
 function Terms() {
   return (
-    <LegalPage title="Terms of Service" updated="2026-11-06">
+    <LegalPage title="Terms of Service" updated="2026-12-30">
       <h2>The service</h2>
       <p>
-        This is a workout tracker: you log lifts, follow progress, build programs and share them
-        with friends and coaches. Accounts are currently by invitation.
+        This is a tool for coaches: you record your athletes&apos; training, plan their programs
+        and follow their progress. Athletes do not have accounts. Coach accounts are by
+        invitation.
       </p>
 
       <h2>Your account</h2>
       <ul>
         <li>Keep your password private. You are responsible for what happens under your account.</li>
-        <li>Choose a username that is not misleading or offensive. We may remove usernames that are.</li>
         <li>You can delete your account at any time from the Profile page.</li>
+      </ul>
+
+      <h2>Your athletes&apos; data</h2>
+      <ul>
+        <li>
+          Before you add an athlete you must have their permission to record their data, or a
+          parent&apos;s or guardian&apos;s permission if they are a minor.
+        </li>
+        <li>
+          You handle their requests to see, correct or delete their data. Export and delete are
+          on each athlete&apos;s page. If they withdraw permission, delete their data.
+        </li>
+        <li>Record only what you need to coach them, and use it only for that.</li>
+        <li>
+          Do not share or publish an athlete&apos;s data without their permission. Your private
+          notes are included in exports, so check a file before you pass it on.
+        </li>
+        <li>
+          Coaches are users, not us. We do not check their qualifications and are not responsible
+          for what they advise.
+        </li>
+        <li>We may end an account that is used to harass people or to misuse their data.</li>
       </ul>
 
       <h2>What you may do</h2>
       <ul>
-        <li>Use the app for your own training and to share with people who agree to be your friends.</li>
-        <li>Do not send friend requests in bulk, probe for other people&apos;s usernames, or try to break or overload the service.</li>
+        <li>Do not try to break or overload the service.</li>
         <li>Do not add misleading or offensive entries to the shared exercise list.</li>
-      </ul>
-
-      <h2>Coaches and athletes</h2>
-      <ul>
-        <li>
-          Anyone can ask to coach another user, and nobody is a coach of yours unless you accept.
-          A coach can only read what you allow; they cannot change your data.
-        </li>
-        <li>
-          Coaches are other users, not us. We do not check their qualifications, we do not
-          endorse them, and we are not responsible for what they say or advise outside the app.
-        </li>
-        <li>
-          If you coach someone, use what you see only to coach them. Do not copy, share or
-          publish their data, and stop if they end the arrangement.
-        </li>
-        <li>
-          A coach can send programs to the athletes they coach, and those programs stay in sync with
-          the coach&apos;s version until the coach deletes it or coaching ends. Only send programs you
-          have the right to share, and do not use sending to spam or pressure anyone. Athletes can
-          delete what they receive or remove the coach. A program a coach sent cannot be made public
-          or passed on by the athlete.
-        </li>
-        <li>We may end a coaching link or an account that is used to harass people or to misuse their data.</li>
-        <li>[Rules for users under 18 to be decided before they can be coached.]</li>
       </ul>
 
       <h2>Not medical advice</h2>
