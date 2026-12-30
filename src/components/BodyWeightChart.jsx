@@ -1,4 +1,4 @@
-// Line chart of body weight over time, for the Progress page.
+// Line chart of one athlete's body weight over time.
 
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
@@ -7,26 +7,26 @@ import "../chartSetup.js";
 
 /** @typedef {import("../types.js").BodyWeightPoint} BodyWeightPoint */
 
-function BodyWeightChart() {
+/** @param {{ athleteId: number }} props */
+function BodyWeightChart({ athleteId }) {
   const [points, setPoints] = useState(/** @type {BodyWeightPoint[]} */ ([]));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadPoints() {
-    setError("");
-    try {
-      const loadedPoints = await getBodyWeightProgress();
-      // Lifts logged without a body weight come back as null; there is nothing to plot.
-      setPoints(loadedPoints.filter((point) => point.body_weight !== null));
-    } catch (err) {
-      setError(err.message);
-    }
-    setLoading(false);
-  }
-
   useEffect(() => {
+    async function loadPoints() {
+      setError("");
+      try {
+        const loadedPoints = await getBodyWeightProgress(athleteId);
+        // Lifts logged without a body weight come back as null; there is nothing to plot.
+        setPoints(loadedPoints.filter((point) => point.body_weight !== null));
+      } catch (err) {
+        setError(err.message);
+      }
+      setLoading(false);
+    }
     loadPoints();
-  }, []);
+  }, [athleteId]);
 
   if (loading) {
     return <p className="state">Loading…</p>;

@@ -1,0 +1,101 @@
+// The progress report: what the coach shows an athlete, on screen or on paper. It has
+// their charts, recent bests and completion, and deliberately nothing else: no notes,
+// no flags, no other athletes and no app navigation. It doesn't even load notes.
+
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { getAthlete } from "../api.js";
+import BodyWeightChart from "../components/BodyWeightChart.jsx";
+import DailyMaxChart from "../components/DailyMaxChart.jsx";
+import { formatWeight, todayAsDateString } from "../formHelpers.js";
+
+/** How many of the most-trained exercises get a chart. */
+const CHARTED = 3;
+
+/** Keyed by the athlete, like the athlete page. */
+function Report() {
+  const { id } = useParams();
+  return <ReportPage key={id} id={Number(id)} />;
+}
+
+/** @param {{ id: number }} props */
+function ReportPage({ id }) {
+  const [athlete, setAthlete] = useState(/** @type {import("../types.js").AthleteDetail | null} */ (null));
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function load() {
+      try {
+        setAthlete(await getAthlete(id, todayAsDateString()));
+      } catch (err) {
+        setError(err.message);
+      }
+    }
+    load();
+  }, [id]);
+
+  if (error) {
+    return (
+      <div>
+        <p className="state state--error" role="alert">{error}</p>
+        <Link className="back-link" to="/">Back to athletes</Link>
+      </div>
+    );
+  }
+  if (!athlete) {
+    return <p className="state">Loading…</p>;
+  }
+
+  const bests = athlete.recent_bests;
+  const { completion_pct, performed_sets, planned_sets } = athlete.stats;
+
+  return (
+    <div className="report">
+      <div className="report-actions">
+        <Link className="back-link" to={`/athletes/${id}`}>← Back</Link>
+        <button type="button" onClick={() => window.print()}>Print</button>
+      </div>
+      <h1>{athlete.name}</h1>
+      <p>Progress report · {todayAsDateString()}</p>
+
+      {completion_pct !== null && (
+        <section className="card">
+          <h4>Completion, last 28 days</h4>
+          <p className="report-figure">{completion_pct}%</p>
+          <p>{performed_sets} of {planned_sets} planned sets done in the sessions logged.</p>
+        </section>
+      )}
+
+      <section className="card">
+        <h4>Recent bests, last 8 weeks</h4>
+        {bests.length === 0 ? (
+          <p>No sessions in the last 8 weeks.</p>
+        ) : (
+          <table className="data-table data-table--compact">
+            <thead>
+              <tr><th>Exercise</th><th className="num">Heaviest set</th><th className="num">Estimated 1RM</th></tr>
+            </thead>
+            <tbody>
+              {bests.map((best) => (
+                <tr key={best.exercise.id}>
+                  <td>{best.exercise.name}</td>
+                  <td className="num">
+                    {best.top_weight === null ? "–" : `${formatWeight(best.top_weight)} × ${best.top_reps}`}
+                  </td>
+                  <td className="num">{formatWeight(best.best_e1rm)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      {bests.slice(0, CHARTED).map((best) => (
+        <DailyMaxChart key={best.exercise.id} athleteId={id} exercise={best.exercise} />
+      ))}
+      <BodyWeightChart athleteId={id} />
+    </div>
+  );
+}
+
+export default Report;

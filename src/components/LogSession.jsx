@@ -1,0 +1,68 @@
+// The athlete page's main action: date, optional body weight and optional program day,
+// then straight to the new session with the day already applied.
+
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { createLift } from "../api.js";
+import ProgramDaySelect from "./ProgramDaySelect.jsx";
+import { parseEntry, todayAsDateString } from "../formHelpers.js";
+
+/**
+ * @param {object} props
+ * @param {number} props.athleteId
+ * @param {import("../types.js").AthleteProgram[]} props.programs  The ones assigned to them.
+ */
+function LogSession({ athleteId, programs }) {
+  const navigate = useNavigate();
+  const [date, setDate] = useState(todayAsDateString);
+  const [bodyWeight, setBodyWeight] = useState("");
+  const [dayId, setDayId] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const weight = parseEntry(bodyWeight, true);
+    if (weight === undefined) {
+      setError("Body weight must be a whole number.");
+      return;
+    }
+    setError("");
+    setBusy(true);
+    try {
+      const lift = await createLift(athleteId, {
+        date,
+        body_weight: weight,
+        program_day_id: dayId === "" ? null : Number(dayId),
+      });
+      navigate(`/athletes/${athleteId}/lifts/${lift.id}`);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="card log-session">
+      <h4>Log a session</h4>
+      {error && <p className="state state--error" role="alert">{error}</p>}
+      <label>
+        Date
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+      </label>
+      <label>
+        Body weight (optional)
+        <input inputMode="numeric" autoComplete="off" value={bodyWeight} onChange={(e) => setBodyWeight(e.target.value)} />
+      </label>
+      {programs.some((program) => program.days.length > 0) && (
+        <label>
+          Program day (optional)
+          <ProgramDaySelect programs={programs} value={dayId} onChange={setDayId} />
+        </label>
+      )}
+      <button type="submit" disabled={busy}>{busy ? "Starting…" : "Log a session"}</button>
+    </form>
+  );
+}
+
+export default LogSession;

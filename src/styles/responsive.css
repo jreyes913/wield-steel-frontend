@@ -44,7 +44,7 @@
     padding: var(--space-3);
   }
 
-  .data-table {
+  .data-table:not(.data-table--compact) {
     min-width: 500px;
   }
 }

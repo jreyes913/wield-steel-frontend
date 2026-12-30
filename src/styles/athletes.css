@@ -1,0 +1,247 @@
+/* The roster, the athlete page, groups, assignments and notes. */
+
+.button-row,
+.roster-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+
+  align-items: center;
+}
+
+.roster-toolbar {
+  margin-bottom: var(--space-4);
+}
+
+/* These labels sit in a row of buttons, not in a form's two columns. */
+.app .roster-toolbar form label {
+  display: flex;
+  gap: var(--space-2);
+
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.notice {
+  padding: var(--space-2) var(--space-4);
+
+  border: var(--border-width) solid var(--color-border);
+}
+
+.roster,
+.group-list,
+.pick-list,
+.plain-list,
+.note-list {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+
+  list-style: none;
+}
+
+.roster {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.roster-card {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+}
+
+/* Flagged athletes get a heavy edge as well as words and a mark, not only colour. */
+.roster-card--flagged {
+  border-left: var(--space-1) solid var(--dark-warning);
+}
+
+.roster-link {
+  display: grid;
+  gap: var(--space-1);
+
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.roster-link:hover {
+  color: var(--color-text);
+  background: var(--color-brand-tint);
+}
+
+.roster-name {
+  font-family: var(--font-subheading);
+  font-size: var(--text-title);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.flag {
+  padding: 0 var(--space-2);
+
+  color: var(--dark-warning);
+  font-size: var(--text-small);
+  font-weight: 600;
+
+  border: var(--border-width) solid var(--dark-warning);
+}
+
+.roster-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.roster-stats span {
+  color: var(--color-medium);
+}
+
+.key-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+
+  margin: 0 0 var(--space-4);
+}
+
+.key-numbers div {
+  padding: var(--space-3);
+
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.key-numbers dt {
+  color: var(--color-muted);
+  font-family: var(--font-subheading);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.key-numbers dd {
+  margin: 0;
+
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A link that looks like a button, and one in a list that is easy to tap. */
+.button-link,
+.row-link {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: var(--tap);
+}
+
+.button-link {
+  padding: var(--space-2) var(--space-4);
+
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+
+  border: var(--border-width) solid var(--color-brand);
+}
+
+.plain-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+
+  align-items: center;
+
+  border-bottom: var(--border-width) solid var(--color-border-subtle);
+}
+
+.app .group-header {
+  width: 100%;
+
+  text-align: left;
+}
+
+.group-body {
+  padding: var(--space-3);
+
+  border: var(--border-width) solid var(--color-border);
+  border-top: none;
+}
+
+.group {
+  margin-bottom: var(--space-2);
+}
+
+.pick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0 var(--space-3);
+}
+
+/* A tick box and its name: the whole row is the touch target. */
+.app label.pick,
+.app form label.pick {
+  display: flex;
+  gap: var(--space-2);
+
+  align-items: center;
+
+  min-height: var(--tap);
+  margin: 0;
+
+  cursor: pointer;
+}
+
+.app .note-form textarea {
+  display: block;
+
+  margin-bottom: var(--space-2);
+
+  resize: vertical;
+}
+
+.note-form {
+  margin-bottom: var(--space-4);
+}
+
+.note {
+  padding: var(--space-3) 0;
+
+  border-top: var(--border-width) solid var(--color-border-subtle);
+}
+
+.note-date {
+  margin-bottom: var(--space-1);
+
+  font-size: var(--text-small);
+}
+
+.note-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  color: var(--color-text);
+}
+
+/* The sign-in of someone who isn't a coach. */
+.gate {
+  padding-top: var(--space-7);
+}
+
+/* A date in a table stays on one line, which also keeps it wide enough to tap. */
+.data-table .row-link {
+  white-space: nowrap;
+}

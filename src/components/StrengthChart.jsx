@@ -1,4 +1,4 @@
-// Line chart of one exercise's strength metric over time, for the Progress page.
+// Line chart of one exercise's strength metric over time, for one athlete.
 
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
@@ -21,10 +21,11 @@ const METRIC_LABELS = {
 
 /**
  * @param {object} props
+ * @param {number} props.athleteId
  * @param {import("../types.js").Exercise[]} props.exercises
  * @param {import("../types.js").MuscleGroup[]} props.muscleGroups
  */
-function StrengthChart({ exercises, muscleGroups }) {
+function StrengthChart({ athleteId, exercises, muscleGroups }) {
   const [selectedExerciseId, setSelectedExerciseId] = useState("");
   const [selectedMetric, setSelectedMetric] = useState("daily_1rm");
   const [startDate, setStartDate] = useState("");
@@ -45,14 +46,14 @@ function StrengthChart({ exercises, muscleGroups }) {
       setLoading(true);
       setError("");
       try {
-        setStrength(await getStrengthProgress(selectedExerciseId, startDate, endDate));
+        setStrength(await getStrengthProgress(athleteId, selectedExerciseId, startDate, endDate));
       } catch (err) {
         setError(err.message);
       }
       setLoading(false);
     }
     loadStrength();
-  }, [selectedExerciseId, startDate, endDate]);
+  }, [athleteId, selectedExerciseId, startDate, endDate]);
 
   // Works out which points to plot for the chosen metric.
   // daily_1rm is the only metric that is one value per day, so it comes from `days`.

@@ -1,0 +1,41 @@
+/* Printing the progress report: black on white. The screen stays dark. */
+
+@media print {
+  :root {
+    color-scheme: light;
+
+    --color-text: black;
+    --color-medium: black;
+    --color-muted: black;
+    --color-background: white;
+    --color-surface: white;
+    --color-surface-raised: white;
+    --color-border: black;
+    --color-border-subtle: #999;
+  }
+
+  .report-actions,
+  .navbar,
+  .site-footer {
+    display: none;
+  }
+
+  .report .card,
+  .report .chart {
+    break-inside: avoid;
+  }
+
+  .report .data-table {
+    min-width: 0;
+  }
+
+  /* A chart keeps the size it was drawn at on screen, so let it shrink to the paper.
+     Charts are drawn light-on-dark: turning the drawing grey and inverting it gives
+     dark-on-white. */
+  .report canvas {
+    width: 100% !important;
+    height: auto !important;
+
+    filter: grayscale(1) invert(1) contrast(1.6);
+  }
+}
