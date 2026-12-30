@@ -28,7 +28,14 @@ function SubsetFields({ exercises, muscleGroups, exerciseId, onExerciseChange, n
         {numbers.map(({ label, step, value, onChange }) => (
           <label key={label}>
             {label}
-            <input type="number" step={step} value={value} onChange={(e) => onChange(e.target.value)} />
+            <input
+              type="number"
+              step={step}
+              min="0"
+              inputMode={step === "1" ? "numeric" : "decimal"}
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+            />
           </label>
         ))}
       </div>

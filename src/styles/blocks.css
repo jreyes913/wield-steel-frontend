@@ -110,7 +110,7 @@
 }
 
 /* A column with inputs in it takes more room. */
-.set:has(.subset--form) {
+.set:has(.subset--form, .subset--entry) {
   width: var(--subset-max);
 }
 

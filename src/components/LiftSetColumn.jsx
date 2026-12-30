@@ -1,6 +1,7 @@
 // One set of a lift, as a column of its block: its checkbox and number, then its
 // exercises stacked in the order they are performed (more than one in a superset). When
 // the toolbar's "Add exercise" is used on this set, an input cell appears at the bottom.
+// "Save" in the head stores what was performed in this set.
 
 import { useState } from "react";
 import { createLiftSubset } from "../api.js";
@@ -15,6 +16,7 @@ import { showCell } from "../showCell.js";
  * @param {object} props
  * @param {import("../types.js").LiftSet} props.set
  * @param {boolean} [props.readOnly]  The historical comparison: no checkboxes, buttons or inputs.
+ * @param {import("../useResults.js").Results} [props.results]
  * @param {boolean} [props.isSelected]  Whether the set is ticked.
  * @param {() => void} [props.onToggleSelected]
  * @param {boolean} [props.isAddingExercise]  Show the "add exercise" cell at the end of the set.
@@ -27,6 +29,7 @@ import { showCell } from "../showCell.js";
 function LiftSetColumn({
   set,
   readOnly = false,
+  results,
   isSelected,
   onToggleSelected,
   isAddingExercise,
@@ -75,6 +78,7 @@ function LiftSetColumn({
   }
 
   const showAddCell = !readOnly && isAddingExercise;
+  const hasUnsaved = !readOnly && set.subsets.some((s) => results.entries.get(s.id).isUnsaved);
 
   return (
     <li className={isSelected ? "set set--selected" : "set"}>
@@ -83,7 +87,19 @@ function LiftSetColumn({
         readOnly={readOnly}
         isSelected={isSelected}
         onToggleSelected={onToggleSelected}
-      />
+      >
+        {hasUnsaved && (
+          <button
+            type="button"
+            className="set-save"
+            aria-label={`Save set ${set.position}`}
+            disabled={results.saving}
+            onClick={() => results.save(set.subsets)}
+          >
+            Save
+          </button>
+        )}
+      </SetLead>
 
       {set.subsets.length === 0 && !showAddCell ? (
         <p className="set-empty">No exercises</p>
@@ -93,7 +109,9 @@ function LiftSetColumn({
             <LiftSubsetCell
               key={subset.id}
               subset={subset}
+              setPosition={set.position}
               readOnly={readOnly}
+              results={results}
               exercises={exercises}
               muscleGroups={muscleGroups}
               onChanged={onChanged}
@@ -109,9 +127,9 @@ function LiftSetColumn({
                 exerciseId={selectedExerciseId}
                 onExerciseChange={setSelectedExerciseId}
                 numbers={[
-                { label: "Reps", step: "1", value: reps, onChange: setReps },
-                { label: "RIR", step: "1", value: rir, onChange: setRir },
-                { label: "Weight", step: "any", value: weight, onChange: setWeight },
+                  { label: "Reps", step: "1", value: reps, onChange: setReps },
+                  { label: "RIR", step: "1", value: rir, onChange: setRir },
+                  { label: "Weight", step: "any", value: weight, onChange: setWeight },
                 ]}
               />
               <div className="subset-actions">

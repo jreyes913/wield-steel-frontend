@@ -1,18 +1,21 @@
-// One exercise inside a set, shown as a cell of the set's column on the lift detail page.
-// "Edit" turns the cell into inputs in place; Save or Cancel turns them back.
+// One exercise inside a set, shown as a cell of the set's column on the lift page. The
+// boxes for what was performed are always open; "Exercise" swaps which exercise it is.
+// In the comparison column (read-only) it is just the numbers.
 
 import { useState } from "react";
 import { updateLiftSubset, deleteLiftSubset } from "../api.js";
-import SubsetFields from "./SubsetFields.jsx";
+import ExerciseSelect from "./ExerciseSelect.jsx";
+import SubsetEntry from "./SubsetEntry.jsx";
 import SubsetValues from "./SubsetValues.jsx";
-import { formatWeight, numberOrNull } from "../formHelpers.js";
-import { showCell } from "../showCell.js";
+import { formatWeight } from "../formHelpers.js";
 
 /**
- * exercises, muscleGroups, onChanged and onError are only needed when it is editable.
+ * Everything but subset is only needed when it is editable.
  * @param {object} props
  * @param {import("../types.js").LiftSubset} props.subset
- * @param {boolean} [props.readOnly]  The historical comparison: values only, no Edit or Delete.
+ * @param {number} [props.setPosition]
+ * @param {boolean} [props.readOnly]  The historical comparison: values only.
+ * @param {import("../useResults.js").Results} [props.results]
  * @param {import("../types.js").Exercise[]} [props.exercises]
  * @param {import("../types.js").MuscleGroup[]} [props.muscleGroups]
  * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the lift.
@@ -20,29 +23,21 @@ import { showCell } from "../showCell.js";
  */
 function LiftSubsetCell({
   subset,
+  setPosition,
   readOnly = false,
+  results,
   exercises,
   muscleGroups,
   onChanged,
   onError,
 }) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isChanging, setIsChanging] = useState(false);
 
-  // The edit fields start with the current values. "" stands in for null.
-  const [selectedExerciseId, setSelectedExerciseId] = useState(String(subset.exercise.id));
-  const [reps, setReps] = useState(subset.reps ?? "");
-  const [rir, setRir] = useState(subset.rir ?? "");
-  const [weight, setWeight] = useState(subset.weight ?? "");
-
-  async function handleSave() {
+  async function handleExercise(exerciseId) {
+    if (exerciseId === "") return;
     try {
-      await updateLiftSubset(subset.id, {
-        exercise_id: Number(selectedExerciseId),
-        reps: numberOrNull(String(reps)),
-        rir: numberOrNull(String(rir)),
-        weight: numberOrNull(String(weight)),
-      });
-      setIsEditing(false);
+      await updateLiftSubset(subset.id, { exercise_id: Number(exerciseId) });
+      setIsChanging(false);
       onChanged();
     } catch (err) {
       onError(err.message);
@@ -61,7 +56,7 @@ function LiftSubsetCell({
     }
   }
 
-  if (readOnly || !isEditing) {
+  if (readOnly) {
     return (
       <li className="subset">
         <span className="subset-exercise">{subset.exercise.name}</span>
@@ -72,32 +67,30 @@ function LiftSubsetCell({
             { label: "Weight", value: formatWeight(subset.weight) },
           ]}
         />
-        {!readOnly && (
-          <div className="subset-actions">
-            <button type="button" onClick={() => setIsEditing(true)}>Edit</button>
-            <button type="button" className="danger" onClick={handleDelete}>Delete</button>
-          </div>
-        )}
       </li>
     );
   }
 
   return (
-    <li className="subset subset--form" ref={showCell}>
-      <SubsetFields
-        exercises={exercises}
-        muscleGroups={muscleGroups}
-        exerciseId={selectedExerciseId}
-        onExerciseChange={setSelectedExerciseId}
-        numbers={[
-          { label: "Reps", step: "1", value: reps, onChange: setReps },
-          { label: "RIR", step: "1", value: rir, onChange: setRir },
-          { label: "Weight", step: "any", value: weight, onChange: setWeight },
-        ]}
-      />
+    <li className="subset subset--entry">
+      {isChanging ? (
+        <div className="subset-exercise">
+          <ExerciseSelect
+            exercises={exercises}
+            muscleGroups={muscleGroups}
+            value={String(subset.exercise.id)}
+            onChange={handleExercise}
+          />
+        </div>
+      ) : (
+        <span className="subset-exercise">{subset.exercise.name}</span>
+      )}
+      <SubsetEntry subset={subset} setPosition={setPosition} results={results} />
       <div className="subset-actions">
-        <button type="button" className="primary" onClick={handleSave}>Save</button>
-        <button type="button" onClick={() => setIsEditing(false)}>Cancel</button>
+        <button type="button" onClick={() => setIsChanging(!isChanging)}>
+          {isChanging ? "Cancel" : "Change"}
+        </button>
+        <button type="button" className="danger" onClick={handleDelete}>Delete</button>
       </div>
     </li>
   );

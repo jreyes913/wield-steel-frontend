@@ -1,8 +1,8 @@
 // A lift's sets, grouped into blocks (sets with the same exercises; see blocks.js).
 // The lift detail page uses it twice:
 // - normally (editable): a toolbar on top acts on the ticked sets (add an exercise,
-//   copy, delete), blocks can be collapsed, each exercise has Edit/Delete, and
-//   a last box adds a new set;
+//   copy, delete), blocks can be collapsed, each exercise has its boxes for what was
+//   performed, and a last box adds a new set;
 // - readOnly: the historical comparison column. Blocks can't be collapsed, and no
 //   checkboxes, buttons or inputs are rendered.
 
@@ -18,16 +18,17 @@ import { useSetActions } from "../setActions.js";
 import { useSetSelection } from "../setSelection.js";
 
 /**
- * exercises, muscleGroups, onChanged and onError are only needed when it is editable.
+ * results, exercises, muscleGroups, onChanged and onError are only needed when it is editable.
  * @param {object} props
- * @param {import("../types.js").FriendLift} props.lift  Any lift works; only id and sets are used.
+ * @param {import("../types.js").Lift} props.lift  Any lift works; only id and sets are used.
  * @param {boolean} [props.readOnly]  The historical comparison: no checkboxes, buttons or inputs.
+ * @param {import("../useResults.js").Results} [props.results]  What is being logged.
  * @param {import("../types.js").Exercise[]} [props.exercises]
  * @param {import("../types.js").MuscleGroup[]} [props.muscleGroups]
  * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the lift.
  * @param {import("../types.js").OnError} [props.onError]
  */
-function LiftSetList({ lift, readOnly = false, exercises, muscleGroups, onChanged, onError }) {
+function LiftSetList({ lift, readOnly = false, results, exercises, muscleGroups, onChanged, onError }) {
   const selection = useSetSelection(lift.sets);
   const newSetPosition = nextPosition(lift.sets);
   const blocks = groupSetsIntoBlocks(lift.sets);
@@ -87,6 +88,7 @@ function LiftSetList({ lift, readOnly = false, exercises, muscleGroups, onChange
               key={set.id}
               set={set}
               readOnly={readOnly}
+              results={results}
               isSelected={selection.isSelected(set.id)}
               onToggleSelected={() => selection.toggle(set.id)}
               isAddingExercise={selection.addingToSetId === set.id}

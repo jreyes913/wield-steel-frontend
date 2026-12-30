@@ -3,7 +3,7 @@
 // picked. The lift being viewed is never offered as its own comparison.
 
 import { useEffect, useState } from "react";
-import { getLifts } from "../api.js";
+import { getAthleteLifts } from "../api.js";
 import LiftDatePicker from "./LiftDatePicker.jsx";
 
 /** @typedef {import("../types.js").LiftSummary} LiftSummary */
@@ -14,7 +14,7 @@ import LiftDatePicker from "./LiftDatePicker.jsx";
  * @param {number} [props.selectedLiftId]  The lift already being compared, if any.
  * @param {(liftId: number) => void} props.onPick  Loads the chosen lift into the comparison column.
  * @param {() => void} props.onCancel
- * @param {import("../types.js").OnError} props.onError
+ * @param {import("../types.js").OnError} props.onError  A state setter (the same every render).
  */
 function CompareLiftPicker({ currentLift, selectedLiftId, onPick, onCancel, onError }) {
   const [lifts, setLifts] = useState(/** @type {LiftSummary[] | null} */ (null));
@@ -24,16 +24,14 @@ function CompareLiftPicker({ currentLift, selectedLiftId, onPick, onCancel, onEr
   useEffect(() => {
     async function loadLifts() {
       try {
-        setLifts(await getLifts());
+        setLifts(await getAthleteLifts(currentLift.athlete_id));
       } catch (err) {
         onError(err.message);
         setLifts([]);
       }
     }
     loadLifts();
-    // onError is a new function every render; we only want to load once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentLift.athlete_id, onError]);
 
   if (lifts === null) {
     return (
