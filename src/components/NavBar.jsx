@@ -1,34 +1,29 @@
-// Navigation bar shown on every page once the user is signed in.
+// Navigation bar shown on every page once the coach is signed in.
 
-import { NavLink } from "react-router-dom";
-import { useFriendRequests } from "../friendRequests.js";
+import { NavLink, useLocation } from "react-router-dom";
+import { hasUnsaved, LEAVE_MESSAGE } from "../unsaved.js";
 
 /** @param {{ signOut?: () => void }} props  signOut comes from the Authenticator in App.jsx. */
 function NavBar({ signOut }) {
-  const { count } = useFriendRequests();
+  // The roster is "/", and the athlete pages belong to it.
+  const { pathname } = useLocation();
+  const inAthletes = pathname === "/" || pathname.startsWith("/athletes");
+
+  function handleSignOut() {
+    if (!hasUnsaved() || window.confirm(LEAVE_MESSAGE)) signOut?.();
+  }
 
   return (
     <nav className="navbar">
-      {/* Training pages first: what is used every session. */}
       <div className="navbar-group navbar-group--main">
-        {/* "end" makes "/" highlight only on the exact home page, not on every page. */}
-        <NavLink to="/" end>Lifts</NavLink>
+        <NavLink to="/" className={inAthletes ? "active" : ""}>Athletes</NavLink>
         <NavLink to="/programs">Programs</NavLink>
-        <NavLink to="/progress">Progress</NavLink>
         <NavLink to="/exercises">Exercises</NavLink>
       </div>
-      {/* People, then the account. On a phone these two groups share the second row. */}
-      <div className="navbar-secondary">
-        <div className="navbar-group navbar-group--people">
-          {/* The count is of requests waiting for me; nothing shows when there are none. */}
-          <NavLink to="/friends">{count > 0 ? `Friends (${count})` : "Friends"}</NavLink>
-          <NavLink to="/coaching">Coaching</NavLink>
-        </div>
-        <div className="navbar-group navbar-group--account">
-          <NavLink to="/profile">Profile</NavLink>
-          <NavLink to="/get-started">Get Started</NavLink>
-          <button type="button" className="navbar-signout" onClick={signOut}>Sign out</button>
-        </div>
+      <div className="navbar-group navbar-group--account">
+        <NavLink to="/profile">Profile</NavLink>
+        <NavLink to="/get-started">Get Started</NavLink>
+        <button type="button" className="navbar-signout" onClick={handleSignOut}>Sign out</button>
       </div>
     </nav>
   );

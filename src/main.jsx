@@ -2,7 +2,7 @@
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Amplify } from "aws-amplify";
 import "./styles/amplify.css";
 import "./styles/index.css";
@@ -18,10 +18,12 @@ Amplify.configure({
   },
 });
 
+// A "data router", because warning about unsaved entries needs useBlocker. The route
+// table itself is in App.jsx.
+const router = createBrowserRouter([{ path: "*", element: <App /> }]);
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </StrictMode>
 );

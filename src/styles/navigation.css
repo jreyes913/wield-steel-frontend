@@ -1,6 +1,5 @@
 /* The navigation bar shown once signed in.
-   Three groups: training pages, people, then the account. On a phone the training
-   pages are the first row and everything else is the second. */
+   Two groups: the coaching pages, then the account. On a phone each is a row of three. */
 
 .navbar {
   display: flex;
@@ -17,19 +16,17 @@
   border: var(--border-width) solid var(--color-border);
 }
 
-.navbar-group,
-.navbar-secondary {
+.navbar-group {
   display: flex;
   gap: var(--space-1);
 
   align-items: center;
 }
 
-/* Pushes the people and account groups to the right edge of the bar. */
-.navbar-secondary {
+/* Pushes the account group to the right edge of the bar. */
+.navbar-group--account {
   flex: 1;
   justify-content: flex-end;
-  gap: var(--space-5);
 }
 
 .navbar a,
@@ -82,23 +79,15 @@
 @media (max-width: 768px) {
   .navbar {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
     gap: 0;
 
     padding: var(--space-1) var(--space-2);
   }
 
-  .navbar-group--main {
+  .navbar-group {
     display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  /* The two groups dissolve into one row of five. */
-  .navbar-secondary,
-  .navbar-group--people,
-  .navbar-group--account {
-    display: contents;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
   }
 
   .navbar a,
