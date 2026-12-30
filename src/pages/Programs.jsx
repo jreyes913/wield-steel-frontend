@@ -1,4 +1,4 @@
-// Programs page: lists my programs, creates new ones, and deletes them.
+// Programs page: lists the coach's programs, creates new ones, and deletes them.
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -88,14 +88,14 @@ function Programs() {
         <button type="submit">Add program</button>
       </form>
 
-      {programs.length === 0 && <p className="state">No programs yet. Use New program above to start one.</p>}
+      {!error && programs.length === 0 && <p className="state">No programs yet. Use New program above to start one.</p>}
       {programs.length > 0 && (
         <div className="table-wrap">
           <table className="data-table">
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Visibility</th>
+                <th className="num">Athletes</th>
                 <th>Start</th>
                 <th>End</th>
                 <th></th>
@@ -105,15 +105,7 @@ function Programs() {
               {programs.map((program) => (
                 <tr key={program.id}>
                   <td><Link to={`/programs/${program.id}`}>{program.name}</Link></td>
-                  <td>
-                    {program.is_public ? "Public" : "Private"}
-                    {program.assigned_by != null && (
-                      <>
-                        {" "}· from {program.assigned_by_name ?? "a former coach"}
-                        {program.synced ? " · synced" : ""}
-                      </>
-                    )}
-                  </td>
+                  <td className="num">{program.athlete_ids.length}</td>
                   <td>{program.start_date ?? "–"}</td>
                   <td>{program.end_date ?? "–"}</td>
                   <td className="actions">

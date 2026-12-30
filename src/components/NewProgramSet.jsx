@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { createProgramSet } from "../api.js";
 import SubsetFields from "./SubsetFields.jsx";
-import { numberOrNull } from "../formHelpers.js";
+import { useTargetFields } from "../programFields.js";
 
 /**
  * @param {object} props
@@ -17,7 +17,7 @@ import { numberOrNull } from "../formHelpers.js";
  */
 function NewProgramSet({ dayId, position, exercises, muscleGroups, onChanged, onError }) {
   const [selectedExerciseId, setSelectedExerciseId] = useState("");
-  const [reps, setReps] = useState("");
+  const fields = useTargetFields();
 
   async function handleAddSet() {
     if (selectedExerciseId === "") {
@@ -31,12 +31,12 @@ function NewProgramSet({ dayId, position, exercises, muscleGroups, onChanged, on
           {
             exercise_id: Number(selectedExerciseId),
             position: 1,
-            reps: numberOrNull(reps),
+            ...fields.values(),
           },
         ],
       });
       setSelectedExerciseId("");
-      setReps("");
+      fields.reset();
       onChanged();
     } catch (err) {
       onError(err.message);
@@ -55,9 +55,7 @@ function NewProgramSet({ dayId, position, exercises, muscleGroups, onChanged, on
             muscleGroups={muscleGroups}
             exerciseId={selectedExerciseId}
             onExerciseChange={setSelectedExerciseId}
-            numbers={[
-              { label: "Reps", step: "1", value: reps, onChange: setReps },
-            ]}
+            numbers={fields.numbers}
           />
           <div className="subset-actions">
             <button type="button" className="primary" onClick={handleAddSet}>Add set</button>

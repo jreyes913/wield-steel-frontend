@@ -2,8 +2,6 @@
 // collapsible blocks (sets with the same exercises; see blocks.js). A
 // toolbar on top acts on the ticked sets (add an exercise, copy, delete), and a
 // last box adds a new set. Blocks start at A on every day.
-// readOnly (a friend's program): just the day's name and its blocks, with no buttons,
-// checkboxes or inputs, and the blocks can't be collapsed.
 
 import { useState } from "react";
 import { updateProgramDay, deleteProgramDay, createProgramSet, deleteProgramSet } from "../api.js";
@@ -19,24 +17,21 @@ import { useSetActions } from "../setActions.js";
 import { useSetSelection } from "../setSelection.js";
 
 /**
- * muscleGroups, onChanged and onError are only needed when it is editable.
  * @param {object} props
  * @param {import("../types.js").ProgramDay} props.day
- * @param {boolean} [props.readOnly]  A friend's program: no rename or delete, no toolbar,
- *   checkboxes, per-exercise buttons or new-set box.
  * @param {import("../types.js").Exercise[]} props.exercises
- * @param {import("../types.js").MuscleGroup[]} [props.muscleGroups]
- * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the program.
- * @param {import("../types.js").OnError} [props.onError]
+ * @param {import("../types.js").MuscleGroup[]} props.muscleGroups
+ * @param {import("../types.js").OnChanged} props.onChanged  Reloads the program.
+ * @param {import("../types.js").OnError} props.onError
  */
-function ProgramDayCard({ day, readOnly = false, exercises, muscleGroups, onChanged, onError }) {
+function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
   const [dayName, setDayName] = useState(day.name);
 
   const selection = useSetSelection(day.sets);
   const { handleCopySets, handleDeleteSets } = useSetActions({
     sets: day.sets,
     selection,
-    // A copy has the same exercises and reps.
+    // A copy has the same exercises and targets.
     copySet: (set, position) =>
       createProgramSet(day.id, {
         position: position,
@@ -44,6 +39,9 @@ function ProgramDayCard({ day, readOnly = false, exercises, muscleGroups, onChan
           exercise_id: subset.exercise.id,
           position: subset.position,
           reps: subset.reps,
+          rir: subset.rir,
+          weight: subset.weight,
+          percent_1rm: subset.percent_1rm,
         })),
       }),
     deleteSet: (set) => deleteProgramSet(set.id),
@@ -75,24 +73,20 @@ function ProgramDayCard({ day, readOnly = false, exercises, muscleGroups, onChan
 
   return (
     <div className="card">
-      {readOnly ? (
-        <h4>{day.name}</h4>
-      ) : (
-        <form onSubmit={handleRename} className="inline-form">
-          <input
-            aria-label="Day name"
-            value={dayName}
-            onChange={(e) => setDayName(e.target.value)}
-            required
-          />
-          <button type="submit" className="secondary">Rename</button>
-          <button type="button" className="danger" onClick={handleDeleteDay}>Delete day</button>
-        </form>
-      )}
+      <form onSubmit={handleRename} className="inline-form">
+        <input
+          aria-label="Day name"
+          value={dayName}
+          onChange={(e) => setDayName(e.target.value)}
+          required
+        />
+        <button type="submit" className="secondary">Rename</button>
+        <button type="button" className="danger" onClick={handleDeleteDay}>Delete day</button>
+      </form>
 
       <SetsSummary sets={day.sets} exercises={exercises} />
 
-      {!readOnly && day.sets.length > 0 && (
+      {day.sets.length > 0 && (
         <SetActionsToolbar
           selection={selection}
           onCopy={handleCopySets}
@@ -106,22 +100,17 @@ function ProgramDayCard({ day, readOnly = false, exercises, muscleGroups, onChan
         <SetBlock
           key={block.key}
           block={block}
-          collapsible={!readOnly}
+          collapsible
           forceOpen={block.sets.some((set) => set.id === selection.addingToSetId)}
-          selectAll={
-            readOnly
-              ? undefined
-              : {
-                  checked: selection.areAllSelected(block.sets),
-                  onChange: () => selection.toggleGroup(block.sets),
-                }
-          }
+          selectAll={{
+            checked: selection.areAllSelected(block.sets),
+            onChange: () => selection.toggleGroup(block.sets),
+          }}
         >
           {block.sets.map((set) => (
             <ProgramSetColumn
               key={set.id}
               set={set}
-              readOnly={readOnly}
               isSelected={selection.isSelected(set.id)}
               onToggleSelected={() => selection.toggle(set.id)}
               isAddingExercise={selection.addingToSetId === set.id}
@@ -135,18 +124,16 @@ function ProgramDayCard({ day, readOnly = false, exercises, muscleGroups, onChan
         </SetBlock>
       ))}
 
-      {!readOnly && (
-        <NewSetBlock>
-          <NewProgramSet
-            dayId={day.id}
-            position={nextPosition(day.sets)}
-            exercises={exercises}
-            muscleGroups={muscleGroups}
-            onChanged={onChanged}
-            onError={onError}
-          />
-        </NewSetBlock>
-      )}
+      <NewSetBlock>
+        <NewProgramSet
+          dayId={day.id}
+          position={nextPosition(day.sets)}
+          exercises={exercises}
+          muscleGroups={muscleGroups}
+          onChanged={onChanged}
+          onError={onError}
+        />
+      </NewSetBlock>
     </div>
   );
 }

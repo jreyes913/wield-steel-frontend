@@ -7,14 +7,13 @@ import { createProgramSubset } from "../api.js";
 import ProgramSubsetCell from "./ProgramSubsetCell.jsx";
 import SetLead from "./SetLead.jsx";
 import SubsetFields from "./SubsetFields.jsx";
-import { numberOrNull, nextPosition } from "../formHelpers.js";
+import { nextPosition } from "../formHelpers.js";
+import { useTargetFields } from "../programFields.js";
 import { showCell } from "../showCell.js";
 
 /**
- * exercises, muscleGroups, onChanged and onError are only needed when it is editable.
  * @param {object} props
  * @param {import("../types.js").ProgramSet} props.set
- * @param {boolean} [props.readOnly]  A friend's program: no checkboxes, buttons or inputs.
  * @param {boolean} [props.isSelected]  Whether the set is ticked.
  * @param {() => void} [props.onToggleSelected]
  * @param {boolean} [props.isAddingExercise]  Show the "add exercise" cell at the end of the set.
@@ -26,7 +25,6 @@ import { showCell } from "../showCell.js";
  */
 function ProgramSetColumn({
   set,
-  readOnly = false,
   isSelected,
   onToggleSelected,
   isAddingExercise,
@@ -37,7 +35,7 @@ function ProgramSetColumn({
   onError,
 }) {
   const [selectedExerciseId, setSelectedExerciseId] = useState("");
-  const [reps, setReps] = useState("");
+  const fields = useTargetFields();
 
   async function handleAddExercise() {
     if (selectedExerciseId === "") {
@@ -48,10 +46,10 @@ function ProgramSetColumn({
       await createProgramSubset(set.id, {
         exercise_id: Number(selectedExerciseId),
         position: nextPosition(set.subsets),
-        reps: numberOrNull(reps),
+        ...fields.values(),
       });
       setSelectedExerciseId("");
-      setReps("");
+      fields.reset();
       onDoneAddingExercise();
       onChanged();
     } catch (err) {
@@ -61,17 +59,16 @@ function ProgramSetColumn({
 
   function handleCancelAdd() {
     setSelectedExerciseId("");
-    setReps("");
+    fields.reset();
     onDoneAddingExercise();
   }
 
-  const showAddCell = !readOnly && isAddingExercise;
+  const showAddCell = isAddingExercise;
 
   return (
     <li className={isSelected ? "set set--selected" : "set"}>
       <SetLead
         set={set}
-        readOnly={readOnly}
         isSelected={isSelected}
         onToggleSelected={onToggleSelected}
       />
@@ -84,7 +81,6 @@ function ProgramSetColumn({
             <ProgramSubsetCell
               key={subset.id}
               subset={subset}
-              readOnly={readOnly}
               exercises={exercises}
               muscleGroups={muscleGroups}
               onChanged={onChanged}
@@ -99,9 +95,7 @@ function ProgramSetColumn({
                 muscleGroups={muscleGroups}
                 exerciseId={selectedExerciseId}
                 onExerciseChange={setSelectedExerciseId}
-                numbers={[
-                { label: "Reps", step: "1", value: reps, onChange: setReps },
-                ]}
+                numbers={fields.numbers}
               />
               <div className="subset-actions">
                 <button type="button" className="primary" onClick={handleAddExercise}>Add</button>
