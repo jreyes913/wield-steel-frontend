@@ -24,10 +24,11 @@
 
 /** An exercise as nested inside a subset: just its id and name. @typedef {{ id: number, name: string }} ExerciseRef */
 
-// ---------- Lifts (what was done) ----------
+// ---------- Lifts (planned and performed) ----------
 
 /**
- * One exercise inside a set. Reps, RIR (reps in reserve) and weight can each be left blank.
+ * One exercise inside a set. reps, rir and weight are what was performed; the target_
+ * values are what was planned. Any of them can be blank.
  * @typedef {object} LiftSubset
  * @property {number} id
  * @property {number} position  Order within the set, starting at 1.
@@ -35,6 +36,9 @@
  * @property {number | null} reps
  * @property {number | null} rir
  * @property {number | null} weight  May be a decimal.
+ * @property {number | null} target_reps
+ * @property {number | null} target_rir
+ * @property {number | null} target_weight
  */
 
 /**
@@ -46,25 +50,48 @@
  */
 
 /**
- * One workout day, with its sets. GET /lifts/{id} returns this.
- * @typedef {object} Lift
+ * A lift as listed: one training session, without its sets.
+ * @typedef {object} LiftSummary
  * @property {number} id
+ * @property {number} athlete_id
  * @property {string} date  YYYY-MM-DD.
  * @property {number | null} body_weight  Whole number.
- * @property {LiftSet[]} sets
+ * @property {number | null} program_lift_id  The program day it follows, if any.
+ * @property {string | null} program_name
+ * @property {string | null} program_day_name
  */
 
-/** A lift as listed by GET /lifts: the same, but without its sets. @typedef {Omit<Lift, "sets">} LiftSummary */
+/**
+ * The athlete's sets of one exercise in their most recent earlier lift with it.
+ * @typedef {object} PreviousSets
+ * @property {number} exercise_id
+ * @property {number} lift_id
+ * @property {string} date
+ * @property {{ reps: number | null, rir: number | null, weight: number | null }[]} sets
+ */
+
+/**
+ * GET /lifts/{id}.
+ * @typedef {LiftSummary & { athlete: { id: number, name: string }, sets: LiftSet[], previous: PreviousSets[] }} Lift
+ */
+
+/**
+ * What was performed for one subset, as sent to PUT /lifts/{id}/results.
+ * @typedef {{ id: number, reps: number | null, rir: number | null, weight: number | null }} SubsetResult
+ */
 
 // ---------- Programs (the plan) ----------
 
 /**
- * One exercise inside a program set. A plan only has reps, no RIR or weight.
+ * One exercise inside a program set.
  * @typedef {object} ProgramSubset
  * @property {number} id
  * @property {number} position
  * @property {ExerciseRef} exercise
  * @property {number | null} reps
+ * @property {number | null} rir
+ * @property {number | null} weight  A target weight, or
+ * @property {number | null} percent_1rm  a share of the athlete's 1RM. Never both.
  */
 
 /**
@@ -83,119 +110,95 @@
  */
 
 /**
- * @typedef {object} Program
+ * A program as listed by GET /programs.
+ * @typedef {object} ProgramSummary
  * @property {number} id
  * @property {string} name
  * @property {string | null} start_date  YYYY-MM-DD.
  * @property {string | null} end_date  YYYY-MM-DD.
- * @property {boolean | null} [is_public]  Visible to my friends and my coaches. Private unless true.
- * @property {number | null} [assigned_by]  The coach who sent me this program, if one did.
- * @property {string | null} [assigned_by_name]  That coach's name.
- * @property {boolean} [synced]  True while it follows the coach's program: read-only, always private.
- * @property {ProgramDay[]} days
+ * @property {number[]} athlete_ids  Who it is assigned to.
  */
 
-/** A program as listed by GET /programs: the same, but without its days. @typedef {Omit<Program, "days">} ProgramSummary */
+/** GET /programs/{id}. @typedef {ProgramSummary & { days: ProgramDay[] }} Program */
+
+/**
+ * A program as assigned to one athlete, with just its days' names.
+ * @typedef {object} AthleteProgram
+ * @property {number} id
+ * @property {string} name
+ * @property {string | null} start_date
+ * @property {string | null} end_date
+ * @property {{ id: number, name: string }[]} days
+ */
 
 // ---------- Either kind of set ----------
 // Several components work on both lifts and programs. A set from either one has this shape.
 
 /** @typedef {LiftSet | ProgramSet} AnySet */
 
-// ---------- Profile ----------
+// ---------- Coach, athletes, groups, notes ----------
+
+/** The signed-in coach. @typedef {{ id: number, first_name: string | null, last_name: string | null }} Coach */
 
 /**
- * @typedef {object} Profile
- * @property {number} id
- * @property {string} username
- * @property {string | null} first_name
+ * @typedef {object} AthleteFields
+ * @property {string} first_name
  * @property {string | null} last_name
  * @property {string | null} dob  YYYY-MM-DD.
  * @property {string | null} gender
  * @property {number | null} height  Whole number.
  */
 
-// ---------- Friends ----------
-// A friend sees only these fields. The backend never sends them a friend's body
-// weight, date of birth, gender or height.
+/** A person the coach trains. They have no sign-in. @typedef {AthleteFields & { id: number, name: string, archived: boolean }} Athlete */
 
 /**
- * What anyone else can see of an athlete.
- * @typedef {object} PublicProfile
- * @property {number} id
- * @property {string} username
- * @property {string | null} first_name
- * @property {string | null} last_name
+ * The numbers the backend works out for an athlete.
+ * @typedef {object} AthleteStats
+ * @property {string | null} last_session  YYYY-MM-DD.
+ * @property {number | null} days_since_last
+ * @property {number} sessions_7d
+ * @property {ExerciseRef | null} main_exercise
+ * @property {number | null} trend_pct  Change in best estimated 1RM, last 28 days against the 28 before.
+ * @property {number | null} completion_pct  Planned sets performed in the last 28 days.
+ * @property {number} planned_sets
+ * @property {number} performed_sets
+ * @property {("inactive" | "declining" | "low_completion")[]} flags
  */
 
 /**
- * An accepted friend. GET /friends returns a list of these.
- * @typedef {object} Friend
- * @property {PublicProfile} athlete
- * @property {string} since  When the request was accepted (ISO timestamp).
- * @property {boolean} hide_my_lifts  Whether I hide my lifts from this friend. Only my own setting.
+ * @typedef {object} RecentBest
+ * @property {ExerciseRef} exercise
+ * @property {number} days  Days it was trained in the last 56.
+ * @property {number | null} best_e1rm
+ * @property {string | null} e1rm_date
+ * @property {number | null} top_weight
+ * @property {number | null} top_reps
+ * @property {string | null} top_date
  */
 
-/**
- * One end of a coaching link. GET /coaching returns lists of these.
- * @typedef {object} CoachLink
- * @property {PublicProfile} athlete  The other person (my coach, or the athlete I coach).
- * @property {string} [since]  When coaching began (accepted links).
- * @property {string} [sent_at]  When the request was sent (pending requests).
- * @property {boolean} can_see_body_weight  Whether the coach may see the athlete's body weight.
- */
+/** @typedef {{ athlete: Athlete, stats: AthleteStats }} RosterEntry */
+
+/** GET /athletes/{id}. @typedef {Athlete & { stats: AthleteStats, recent_bests: RecentBest[] }} AthleteDetail */
 
 /**
- * GET /coaching.
- * @typedef {object} CoachingOverview
- * @property {CoachLink[]} coaches  People who coach me.
- * @property {CoachLink[]} athletes  Athletes I coach.
- * @property {CoachLink[]} incoming  Coaches asking to coach me.
- * @property {CoachLink[]} outgoing  Athletes I asked to coach.
- * @property {CoachGroup[]} groups  My own groups of athletes (only I see them), by name.
- */
-
-/**
- * A coach's private group of the athletes they coach.
+ * A coach's group of athletes.
  * @typedef {object} CoachGroup
- * @property {Id} id
+ * @property {number} id
  * @property {string} name
- * @property {number[]} athlete_ids  Ids of the athletes in it.
+ * @property {number[]} athlete_ids
  */
 
 /**
- * A lift in an athlete's list, as a coach sees it.
- * @typedef {object} CoachedLiftSummary
- * @property {Id} id
- * @property {string} date
- * @property {number | null} [body_weight]  Present only when the athlete allowed it.
+ * A private note about an athlete.
+ * @typedef {object} Note
+ * @property {number} id
+ * @property {number} athlete_id
+ * @property {number | null} lift_id
+ * @property {string | null} lift_date
+ * @property {string} body
+ * @property {string} created_at
+ * @property {string} updated_at
  */
-
-/**
- * An athlete I've blocked. GET /blocks returns a list of these.
- * @typedef {object} BlockedAthlete
- * @property {PublicProfile} athlete
- * @property {string} since  When I blocked them (ISO timestamp).
- */
-
-/**
- * A pending request, as listed by GET /friend-requests.
- * @typedef {object} FriendRequest
- * @property {PublicProfile} athlete  The other person: the sender if incoming, the receiver if outgoing.
- * @property {string} sent_at  When the request was sent (ISO timestamp).
- */
-
-/**
- * @typedef {object} FriendRequests
- * @property {FriendRequest[]} incoming  Waiting for me to accept or decline.
- * @property {FriendRequest[]} outgoing  Sent by me. A declined one still shows here.
- */
-
-/** A friend's lift: a Lift without body_weight. @typedef {Omit<Lift, "body_weight">} FriendLift */
-
-/** A coached athlete's lift: body_weight is present only when they allowed it. @typedef {FriendLift & { body_weight?: number | null }} CoachedLift */
-
-/** A friend's lift as listed by GET /athletes/{id}/lifts: just id and date. @typedef {Pick<Lift, "id" | "date">} FriendLiftSummary */
 
 // ---------- Progress ----------
 
@@ -249,7 +252,16 @@
  * @property {number | null} weight
  */
 
-/** @typedef {{ exercise_id: number, position: number, reps: number | null }} NewProgramSubset */
+/**
+ * A program subset in a request body. weight and percent_1rm can't both be set.
+ * @typedef {object} NewProgramSubset
+ * @property {number} exercise_id
+ * @property {number} position
+ * @property {number | null} reps
+ * @property {number | null} rir
+ * @property {number | null} weight
+ * @property {number | null} percent_1rm
+ */
 
 // ---------- Shared component helpers ----------
 

@@ -1,8 +1,9 @@
 // Every call to the backend lives in this file, one small function per endpoint.
 // Pages import these functions; they never call fetch themselves.
 //
-// The backend works out who the user is from the access token, so the frontend
-// never sends an athlete_id. Anything that isn't the user's comes back as 404.
+// The backend works out which coach is signed in from the access token, so the
+// frontend never sends a coach id. Anything that isn't theirs comes back as 404,
+// and a sign-in that isn't a coach gets 403.
 
 import { fetchAuthSession } from "aws-amplify/auth";
 
@@ -21,15 +22,17 @@ import { fetchAuthSession } from "aws-amplify/auth";
  * @typedef {import("./types.js").ProgramSet} ProgramSet
  * @typedef {import("./types.js").ProgramSubset} ProgramSubset
  * @typedef {import("./types.js").NewProgramSubset} NewProgramSubset
- * @typedef {import("./types.js").Profile} Profile
+ * @typedef {import("./types.js").Coach} Coach
+ * @typedef {import("./types.js").Athlete} Athlete
+ * @typedef {import("./types.js").AthleteDetail} AthleteDetail
+ * @typedef {import("./types.js").AthleteFields} AthleteFields
+ * @typedef {import("./types.js").RosterEntry} RosterEntry
+ * @typedef {import("./types.js").AthleteProgram} AthleteProgram
+ * @typedef {import("./types.js").Note} Note
+ * @typedef {import("./types.js").CoachGroup} CoachGroup
+ * @typedef {import("./types.js").SubsetResult} SubsetResult
  * @typedef {import("./types.js").BodyWeightPoint} BodyWeightPoint
  * @typedef {import("./types.js").StrengthProgress} StrengthProgress
- * @typedef {import("./types.js").PublicProfile} PublicProfile
- * @typedef {import("./types.js").Friend} Friend
- * @typedef {import("./types.js").FriendRequests} FriendRequests
- * @typedef {import("./types.js").FriendLift} FriendLift
- * @typedef {import("./types.js").FriendLiftSummary} FriendLiftSummary
- * @typedef {import("./types.js").BlockedAthlete} BlockedAthlete
  */
 
 // Remove a trailing slash so we can always write paths like "/lifts".
@@ -89,37 +92,76 @@ function buildQueryString(params) {
   return text ? `?${text}` : "";
 }
 
-// ---------- Profile ----------
-
-/** @returns {Promise<Profile>} */
-export const getMe = () => request("GET", "/me");
-
-/**
- * @param {{ username?: string, first_name?: string | null, last_name?: string | null, dob?: string | null, gender?: string | null, height?: number | null }} fields
- *   Send only the fields that changed.
- * @returns {Promise<Profile>}
- */
-export const updateMe = (fields) => request("PUT", "/me", fields);
-
-/**
- * Everything the signed-in user owns, as the backend's JSON (never includes other people's data).
- * @returns {Promise<object>}
- */
-export const exportMyData = () => request("GET", "/me/export");
-
-/**
- * Deletes the signed-in user's data and sign-in. The backend does big accounts in several
- * rounds (it answers 202 until it is finished), so this repeats the request until it is done.
- * After it resolves the sign-in no longer exists: make no more API calls.
- * @param {string} username  The user's own username, typed to confirm.
- * @returns {Promise<void>}
- */
-export async function deleteMyAccount(username) {
+// Repeats a delete the backend does in several rounds (202 until it is finished).
+async function deleteInRounds(path, confirm) {
   for (;;) {
-    const result = await request("DELETE", "/me", { confirm: username });
+    const result = await request("DELETE", path, { confirm });
     if (result?.done) return;
   }
 }
+
+// ---------- The signed-in coach ----------
+
+/** @returns {Promise<Coach>} */
+export const getMe = () => request("GET", "/me");
+
+/**
+ * @param {{ first_name?: string | null, last_name?: string | null }} fields
+ * @returns {Promise<Coach>}
+ */
+export const updateMe = (fields) => request("PUT", "/me", fields);
+
+/** Everything the coach holds, as the backend's JSON. @returns {Promise<object>} */
+export const exportMyData = () => request("GET", "/me/export");
+
+/**
+ * Deletes every athlete and program, then the coach and their sign-in.
+ * After it resolves the sign-in no longer exists: make no more API calls.
+ * @returns {Promise<void>}
+ */
+export const deleteMyAccount = () => deleteInRounds("/me", "DELETE");
+
+// ---------- Athletes ----------
+
+/**
+ * @param {string} today  The coach's date, YYYY-MM-DD.
+ * @returns {Promise<RosterEntry[]>} Active athletes, flagged ones first.
+ */
+export const getRoster = (today) => request("GET", `/roster${buildQueryString({ today })}`);
+
+/** @returns {Promise<Athlete[]>} Every athlete by name, archived ones included. */
+export const getAthletes = () => request("GET", "/athletes");
+
+/**
+ * @param {AthleteFields} fields  first_name is required.
+ * @returns {Promise<Athlete>}
+ */
+export const createAthlete = (fields) => request("POST", "/athletes", fields);
+
+/**
+ * @param {Id} athleteId
+ * @param {string} today  The coach's date, YYYY-MM-DD.
+ * @returns {Promise<AthleteDetail>}
+ */
+export const getAthlete = (athleteId, today) =>
+  request("GET", `/athletes/${athleteId}${buildQueryString({ today })}`);
+
+/**
+ * @param {Id} athleteId
+ * @param {Partial<AthleteFields> & { archived?: boolean }} fields  Send only what changed.
+ * @returns {Promise<Athlete>}
+ */
+export const updateAthlete = (athleteId, fields) => request("PUT", `/athletes/${athleteId}`, fields);
+
+/**
+ * Deletes the athlete with their lifts and notes. Programs stay.
+ * @param {Id} athleteId
+ * @param {string} name  The athlete's name, typed to confirm.
+ */
+export const deleteAthlete = (athleteId, name) => deleteInRounds(`/athletes/${athleteId}`, name);
+
+/** Everything held about one athlete. @param {Id} athleteId @returns {Promise<object>} */
+export const exportAthlete = (athleteId) => request("GET", `/athletes/${athleteId}/export`);
 
 // ---------- Reference data ----------
 
@@ -131,20 +173,25 @@ export const getExercises = () => request("GET", "/exercises");
 
 // ---------- Lifts ----------
 
-/** @returns {Promise<LiftSummary[]>} Newest first, without their sets. */
-export const getLifts = () => request("GET", "/lifts");
+/**
+ * @param {Id} athleteId
+ * @returns {Promise<LiftSummary[]>} Newest first, without their sets.
+ */
+export const getAthleteLifts = (athleteId) => request("GET", `/athletes/${athleteId}/lifts`);
+
+/**
+ * Logs a session. With program_day_id the day's plan is applied in the same step.
+ * @param {Id} athleteId
+ * @param {{ date: string, body_weight: number | null, program_day_id: number | null }} fields
+ * @returns {Promise<LiftSummary>}
+ */
+export const createLift = (athleteId, fields) => request("POST", `/athletes/${athleteId}/lifts`, fields);
 
 /**
  * @param {Id} liftId
- * @returns {Promise<Lift>} The lift with all its sets and subsets.
+ * @returns {Promise<Lift>} The lift with its sets, its athlete and their last results.
  */
 export const getLift = (liftId) => request("GET", `/lifts/${liftId}`);
-
-/**
- * @param {{ date: string, body_weight: number | null }} fields
- * @returns {Promise<LiftSummary>}
- */
-export const createLift = (fields) => request("POST", "/lifts", fields);
 
 /**
  * @param {Id} liftId
@@ -165,7 +212,7 @@ export const deleteLift = (liftId) => request("DELETE", `/lifts/${liftId}`);
 export const createLiftSet = (liftId, fields) => request("POST", `/lifts/${liftId}/sets`, fields);
 
 /**
- * Copies a program day's sets into the lift.
+ * Adds a program day's plan to the lift as targets.
  * @param {Id} liftId
  * @param {Id} programDayId
  * @returns {Promise<Lift>} The updated lift.
@@ -174,11 +221,12 @@ export const applyProgramDay = (liftId, programDayId) =>
   request("POST", `/lifts/${liftId}/apply`, { program_day_id: programDayId });
 
 /**
- * @param {Id} setId
- * @param {{ position: number }} fields
- * @returns {Promise<LiftSet>}
+ * Stores what was performed, all of it or none.
+ * @param {Id} liftId
+ * @param {SubsetResult[]} subsets
+ * @returns {Promise<Lift>} The updated lift.
  */
-export const updateLiftSet = (setId, fields) => request("PUT", `/sets/${setId}`, fields);
+export const saveResults = (liftId, subsets) => request("PUT", `/lifts/${liftId}/results`, { subsets });
 
 /** @param {Id} setId */
 export const deleteLiftSet = (setId) => request("DELETE", `/sets/${setId}`);
@@ -205,27 +253,26 @@ export const deleteLiftSubset = (subsetId) => request("DELETE", `/subsets/${subs
 // ---------- Progress ----------
 
 /**
- * @param {string} [start]  YYYY-MM-DD, optional.
- * @param {string} [end]  YYYY-MM-DD, optional.
+ * @param {Id} athleteId
  * @returns {Promise<BodyWeightPoint[]>} Only lifts that have a body weight.
  */
-export const getBodyWeightProgress = (start, end) =>
-  request("GET", `/progress/body-weight${buildQueryString({ start, end })}`);
+export const getBodyWeightProgress = (athleteId) =>
+  request("GET", `/athletes/${athleteId}/progress/body-weight`);
 
 /**
+ * @param {Id} athleteId
  * @param {Id} exerciseId
  * @param {string} [start]  YYYY-MM-DD, optional.
  * @param {string} [end]  YYYY-MM-DD, optional.
  * @returns {Promise<StrengthProgress>}
  */
-export const getStrengthProgress = (exerciseId, start, end) =>
+export const getStrengthProgress = (athleteId, exerciseId, start, end) =>
   request(
     "GET",
-    `/progress/strength${buildQueryString({ exercise_id: exerciseId, start, end })}`
+    `/athletes/${athleteId}/progress/strength${buildQueryString({ exercise_id: exerciseId, start, end })}`
   );
 
 // ---------- Programs ----------
-
 /** @returns {Promise<ProgramSummary[]>} Without their days. */
 export const getPrograms = () => request("GET", "/programs");
 
@@ -243,23 +290,26 @@ export const createProgram = (fields) => request("POST", "/programs", fields);
 
 /**
  * @param {Id} programId
- * @param {{ name?: string, start_date?: string | null, end_date?: string | null, is_public?: boolean }} fields
- *   Send only what changed. is_public makes it visible to my friends and my coaches.
+ * @param {{ name?: string, start_date?: string | null, end_date?: string | null }} fields
+ *   Send only what changed.
  * @returns {Promise<ProgramSummary>}
  */
 export const updateProgram = (programId, fields) =>
   request("PUT", `/programs/${programId}`, fields);
 
 /**
- * Gives each chosen athlete a read-only, private program that follows one of mine and changes
- * when it does. The athletes must be ones I coach; they need to do nothing. One athlete failing
- * doesn't stop the others.
+ * Replaces who the program is assigned to.
  * @param {Id} programId
- * @param {Id[]} athleteIds
- * @returns {Promise<{ results: { athlete_id: Id, ok: boolean, program_id?: Id, already_sent?: boolean, error?: string }[] }>}
+ * @param {number[]} athleteIds
  */
-export const sendProgram = (programId, athleteIds) =>
-  request("POST", `/programs/${programId}/send`, { athlete_ids: athleteIds });
+export const setProgramAthletes = (programId, athleteIds) =>
+  request("PUT", `/programs/${programId}/athletes`, { athlete_ids: athleteIds });
+
+/**
+ * @param {Id} athleteId
+ * @returns {Promise<AthleteProgram[]>} Programs assigned to the athlete, with their days' names.
+ */
+export const getAthletePrograms = (athleteId) => request("GET", `/athletes/${athleteId}/programs`);
 
 /** @param {Id} programId */
 export const deleteProgram = (programId) => request("DELETE", `/programs/${programId}`);
@@ -292,14 +342,6 @@ export const deleteProgramDay = (dayId) => request("DELETE", `/program-days/${da
 export const createProgramSet = (dayId, fields) =>
   request("POST", `/program-days/${dayId}/sets`, fields);
 
-/**
- * @param {Id} setId
- * @param {{ position: number }} fields
- * @returns {Promise<ProgramSet>}
- */
-export const updateProgramSet = (setId, fields) =>
-  request("PUT", `/program-sets/${setId}`, fields);
-
 /** @param {Id} setId */
 export const deleteProgramSet = (setId) => request("DELETE", `/program-sets/${setId}`);
 
@@ -323,204 +365,39 @@ export const updateProgramSubset = (subsetId, fields) =>
 export const deleteProgramSubset = (subsetId) =>
   request("DELETE", `/program-subsets/${subsetId}`);
 
-// ---------- Friends ----------
-// A friend's data is read-only. Anyone who isn't an accepted friend comes back as 404.
+// ---------- Notes (private to the coach) ----------
 
-/** @returns {Promise<Friend[]>} My accepted friends, by name. */
-export const getFriends = () => request("GET", "/friends");
-
-/** @param {Id} athleteId  The friend's athlete id. */
-export const removeFriend = (athleteId) => request("DELETE", `/friends/${athleteId}`);
-
-/** @returns {Promise<FriendRequests>} Pending requests to me and from me, newest first. */
-export const getFriendRequests = () => request("GET", "/friend-requests");
-
-/**
- * Sends a request by exact username. If they already asked me, we become friends at once.
- * @param {string} username
- * @returns {Promise<{ status: "pending" | "accepted", athlete: PublicProfile }>}
- */
-export const sendFriendRequest = (username) => request("POST", "/friend-requests", { username });
-
-/**
- * @param {Id} requesterId  The athlete id of whoever sent the request.
- * @param {"accepted" | "declined"} status
- * @returns {Promise<{ status: string, athlete: PublicProfile }>}
- */
-export const answerFriendRequest = (requesterId, status) =>
-  request("PUT", `/friend-requests/${requesterId}`, { status });
-
-/**
- * Cancels a request I sent.
- * @param {Id} athleteId  The athlete id I sent it to.
- */
-export const cancelFriendRequest = (athleteId) =>
-  request("DELETE", `/friend-requests/${athleteId}`);
+/** @param {Id} athleteId @returns {Promise<Note[]>} Newest first. */
+export const getNotes = (athleteId) => request("GET", `/athletes/${athleteId}/notes`);
 
 /**
  * @param {Id} athleteId
- * @returns {Promise<PublicProfile>}
+ * @param {{ body: string, lift_id: number | null }} fields
+ * @returns {Promise<Note>}
  */
-export const getFriend = (athleteId) => request("GET", `/athletes/${athleteId}`);
+export const createNote = (athleteId, fields) => request("POST", `/athletes/${athleteId}/notes`, fields);
 
-/**
- * @param {Id} athleteId
- * @returns {Promise<FriendLiftSummary[]>} Newest first, without their sets.
- */
-export const getFriendLifts = (athleteId) => request("GET", `/athletes/${athleteId}/lifts`);
+/** @param {Id} noteId @param {string} body @returns {Promise<Note>} */
+export const updateNote = (noteId, body) => request("PUT", `/notes/${noteId}`, { body });
 
-/**
- * @param {Id} athleteId
- * @param {Id} liftId
- * @returns {Promise<FriendLift>} The lift with its sets and subsets, without body weight.
- */
-export const getFriendLift = (athleteId, liftId) =>
-  request("GET", `/athletes/${athleteId}/lifts/${liftId}`);
+/** @param {Id} noteId */
+export const deleteNote = (noteId) => request("DELETE", `/notes/${noteId}`);
 
-/**
- * @param {Id} athleteId
- * @returns {Promise<ProgramSummary[]>} Without their days.
- */
-export const getFriendPrograms = (athleteId) => request("GET", `/athletes/${athleteId}/programs`);
+// ---------- Groups ----------
 
-/**
- * @param {Id} athleteId
- * @param {Id} programId
- * @returns {Promise<Program>} The program with all its days, sets and subsets.
- */
-export const getFriendProgram = (athleteId, programId) =>
-  request("GET", `/athletes/${athleteId}/programs/${programId}`);
+/** @returns {Promise<CoachGroup[]>} By name. */
+export const getGroups = () => request("GET", "/coach-groups");
 
-/**
- * Hides my lifts from one friend, or shows them again. Programs stay visible.
- * @param {Id} athleteId  The friend's athlete id.
- * @param {boolean} hide
- * @returns {Promise<{ athlete: PublicProfile, hide_my_lifts: boolean }>}
- */
-export const setHideMyLifts = (athleteId, hide) =>
-  request("PUT", `/friends/${athleteId}`, { hide_my_lifts: hide });
-
-/**
- * Copies a friend's program into my own programs.
- * @param {Id} athleteId
- * @param {Id} programId
- * @returns {Promise<Program>} The new program, owned by me.
- */
-export const copyFriendProgram = (athleteId, programId) =>
-  request("POST", `/athletes/${athleteId}/programs/${programId}/copy`);
-
-// ---------- Coaching ----------
-// A coach reads an athlete's programs and lifts, read-only, after the athlete accepts.
-// Anyone who isn't an accepted coach of that athlete comes back as 404.
-
-/** @returns {Promise<import("./types.js").CoachingOverview>} My coaches, athletes and requests. */
-export const getCoaching = () => request("GET", "/coaching");
-
-/**
- * Asks to coach someone, by exact username. They have to accept.
- * @param {string} username
- * @returns {Promise<{ status: "pending", athlete: PublicProfile }>}
- */
-export const sendCoachingRequest = (username) => request("POST", "/coaching-requests", { username });
-
-/**
- * Answers a coach's request.
- * @param {Id} coachId
- * @param {"accepted" | "declined"} status
- * @param {boolean} [canSeeBodyWeight]  Also let this coach see my body weight (default no).
- */
-export const answerCoachingRequest = (coachId, status, canSeeBodyWeight = false) =>
-  request("PUT", `/coaching-requests/${coachId}`, { status, can_see_body_weight: canSeeBodyWeight });
-
-/** @param {Id} athleteId  Withdraws my own request to coach them. */
-export const cancelCoachingRequest = (athleteId) => request("DELETE", `/coaching-requests/${athleteId}`);
-
-/**
- * Lets one of my coaches see my body weight, or stops that.
- * @param {Id} coachId
- * @param {boolean} canSeeBodyWeight
- */
-export const setCoachBodyWeight = (coachId, canSeeBodyWeight) =>
-  request("PUT", `/coaches/${coachId}`, { can_see_body_weight: canSeeBodyWeight });
-
-/** @param {Id} coachId  Ends coaching: they can no longer see my data. */
-export const removeCoach = (coachId) => request("DELETE", `/coaches/${coachId}`);
-
-/** @param {Id} athleteId  I stop coaching this athlete. */
-export const stopCoaching = (athleteId) => request("DELETE", `/coached/${athleteId}`);
-
-/**
- * @param {Id} athleteId
- * @returns {Promise<PublicProfile & { can_see_body_weight: boolean }>}
- */
-export const getCoachedAthlete = (athleteId) => request("GET", `/coached/${athleteId}`);
-
-/**
- * @param {Id} athleteId
- * @returns {Promise<import("./types.js").CoachedLiftSummary[]>} Newest first. Has body_weight only if allowed.
- */
-export const getCoachedLifts = (athleteId) => request("GET", `/coached/${athleteId}/lifts`);
-
-/**
- * @param {Id} athleteId
- * @param {Id} liftId
- * @returns {Promise<import("./types.js").CoachedLift>} The lift with its sets (and body weight if allowed).
- */
-export const getCoachedLift = (athleteId, liftId) =>
-  request("GET", `/coached/${athleteId}/lifts/${liftId}`);
-
-/**
- * @param {Id} athleteId
- * @returns {Promise<ProgramSummary[]>}
- */
-export const getCoachedPrograms = (athleteId) => request("GET", `/coached/${athleteId}/programs`);
-
-/**
- * @param {Id} athleteId
- * @param {Id} programId
- * @returns {Promise<Program>}
- */
-export const getCoachedProgram = (athleteId, programId) =>
-  request("GET", `/coached/${athleteId}/programs/${programId}`);
-
-/**
- * Creates one of my coaching groups (private to me; athletes never see them).
- * @param {string} name
- * @param {Id[]} [athleteIds]  Athletes I coach to put in it.
- * @returns {Promise<import("./types.js").CoachGroup>}
- */
-export const createCoachGroup = (name, athleteIds = []) =>
-  request("POST", "/coach-groups", { name, athlete_ids: athleteIds });
+/** @param {string} name @returns {Promise<CoachGroup>} */
+export const createGroup = (name) => request("POST", "/coach-groups", { name });
 
 /**
  * Renames a group and/or replaces its athletes. Send only what changed.
  * @param {Id} groupId
- * @param {{ name?: string, athlete_ids?: Id[] }} fields
- * @returns {Promise<import("./types.js").CoachGroup>}
+ * @param {{ name?: string, athlete_ids?: number[] }} fields
+ * @returns {Promise<CoachGroup>}
  */
-export const updateCoachGroup = (groupId, fields) => request("PUT", `/coach-groups/${groupId}`, fields);
+export const updateGroup = (groupId, fields) => request("PUT", `/coach-groups/${groupId}`, fields);
 
 /** @param {Id} groupId  Deletes the group; its athletes stay. */
-export const deleteCoachGroup = (groupId) => request("DELETE", `/coach-groups/${groupId}`);
-
-// ---------- Blocks ----------
-
-/** @returns {Promise<BlockedAthlete[]>} The athletes I've blocked, newest first. */
-export const getBlocks = () => request("GET", "/blocks");
-
-/**
- * Blocks an athlete: removes any friendship or request, and they can't send another.
- * @param {Id} athleteId
- * @returns {Promise<{ athlete: PublicProfile }>}
- */
-export const blockAthlete = (athleteId) => request("PUT", `/blocks/${athleteId}`);
-
-/**
- * Blocks an athlete by exact username.
- * @param {string} username
- * @returns {Promise<{ athlete: PublicProfile }>}
- */
-export const blockByUsername = (username) => request("POST", "/blocks", { username });
-
-/** @param {Id} athleteId */
-export const unblockAthlete = (athleteId) => request("DELETE", `/blocks/${athleteId}`);
+export const deleteGroup = (groupId) => request("DELETE", `/coach-groups/${groupId}`);

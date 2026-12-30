@@ -46,3 +46,41 @@ export function formatWeight(value) {
   }
   return String(Math.round(value * 100) / 100);
 }
+
+// A typed value from a text box with a number keyboard. "" -> null. A comma works as the
+// decimal point. Returns undefined when it isn't a number of the kind asked for.
+/**
+ * @param {string} text
+ * @param {boolean} whole  Only whole numbers.
+ * @returns {number | null | undefined}
+ */
+export function parseEntry(text, whole) {
+  const trimmed = text.trim().replace(",", ".");
+  if (trimmed === "") return null;
+  const value = Number(trimmed);
+  if (!Number.isFinite(value) || value < 0 || (whole && !Number.isInteger(value))) return undefined;
+  return value;
+}
+
+// An ISO timestamp from the backend as YYYY-MM-DD in the user's local time zone.
+/**
+ * @param {string} timestamp  For example "2026-11-02T14:03:00+00:00".
+ * @returns {string}  For example "2026-11-02".
+ */
+export function shortDate(timestamp) {
+  return new Date(timestamp).toLocaleDateString("en-CA");
+}
+
+// Saves a backend export as a JSON file.
+/**
+ * @param {object} data
+ * @param {string} filename
+ */
+export function downloadJson(data, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
