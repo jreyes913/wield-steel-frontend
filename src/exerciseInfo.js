@@ -4,7 +4,7 @@
 // to the backend; summaries are worked out again from the sets on every render.
 
 /** The only Complexity values the app understands, lowest first. */
-export const COMPLEXITY_LEVELS = ["Low", "Moderate", "High"];
+const COMPLEXITY_LEVELS = ["Low", "Moderate", "High"];
 
 /** The top of the Difficulty scale. */
 export const MAX_DIFFICULTY = 5;

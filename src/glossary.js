@@ -81,7 +81,7 @@ export const COMPLEXITY = {
 };
 
 /** @type {Entry} */
-export const FATIGUE_SCORE = {
+const FATIGUE_SCORE = {
   term: "Fatigue score",
   meaning:
     "Total Difficulty of every set in the day. A rough measure of how taxing the day is. Ignores weight and reps.",

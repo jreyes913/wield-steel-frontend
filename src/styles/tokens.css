@@ -12,24 +12,11 @@
   --dark-medium: #b3b3b3;
   --dark-muted: #959595;
   --dark-primary: #49a9a1;
-  --dark-secondary-1: #a791c6;
-  --dark-secondary-2: #bd9267;
-  --dark-secondary-3: #d38775;
-  --dark-accent-1: #d6e1ff;
-  --dark-accent-2: #ffd7dd;
-  --dark-accent-3: #efe29f;
   --dark-success: #60ab6b;
   --dark-warning: #c3914c;
   --dark-error: #e57c76;
-  --dark-info: #38a4d9;
   --dark-primary-hover: #60bfb7;
   --dark-primary-active: #71d0c7;
-  --dark-secondary-1-hover: #bda6dc;
-  --dark-secondary-1-active: #ceb6ee;
-  --dark-secondary-2-hover: #d4a77b;
-  --dark-secondary-2-active: #e5b78b;
-  --dark-secondary-3-hover: #eb9c89;
-  --dark-secondary-3-active: #fcac99;
   --dark-focus: #60bfb7;
   --dark-disabled: #435150;
 
@@ -39,9 +26,7 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
-  --space-6: 32px;
   --space-7: 48px;
-  --space-8: 64px;
 
   /* Lines and sizes that are not spacing. */
   --border-width: 1px;
@@ -134,14 +119,6 @@
   --amplify-colors-background-error: color-mix(in srgb, var(--dark-error) 16%, var(--dark-background));
   --amplify-colors-border-error: var(--dark-error);
 
-  --amplify-colors-brand-primary-10: color-mix(in srgb, var(--dark-primary) 10%, var(--dark-background));
-  --amplify-colors-brand-primary-20: color-mix(in srgb, var(--dark-primary) 20%, var(--dark-background));
-  --amplify-colors-brand-primary-40: color-mix(in srgb, var(--dark-primary) 40%, var(--dark-background));
-  --amplify-colors-brand-primary-60: var(--dark-primary);
-  --amplify-colors-brand-primary-80: var(--dark-primary-hover);
-  --amplify-colors-brand-primary-90: var(--dark-primary-active);
-  --amplify-colors-brand-primary-100: var(--dark-primary-active);
-
   --amplify-fonts-default-variable: var(--font-body);
   --amplify-fonts-default-static: var(--font-body);
 
@@ -151,6 +128,5 @@
   --amplify-radii-medium: 0;
   --amplify-radii-large: 0;
   --amplify-radii-xl: 0;
-  --amplify-radii-xxl: 0;
   --amplify-radii-xxxl: 0;
 }

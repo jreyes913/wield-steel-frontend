@@ -40,7 +40,8 @@ browser → CloudFront (dwclwdsouqbt4.cloudfront.net) + WAF → API Gateway (r6z
   the Amplify app's environment variables, not from `.env.local`. Change it there
   and redeploy if the API address ever changes.
 
-The old `execute-api` address still answers and bypasses the WAF; don't use it.
+The old `execute-api` address no longer bypasses the WAF: the backend refuses requests that
+lack the secret header CloudFront adds.
 
 ## Folder structure
 

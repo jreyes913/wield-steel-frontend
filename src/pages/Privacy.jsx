@@ -5,7 +5,7 @@ import LegalPage from "../components/LegalPage.jsx";
 /** The Privacy Policy page (draft until a lawyer has reviewed it). */
 function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="2026-12-30">
+    <LegalPage title="Privacy Policy" updated="2026-12-31">
       <p>
         Wield Steel is a tool a coach uses to record and evaluate their athletes&apos; training.
         Only coaches have accounts. Athletes do not sign in: their coach enters their data,
@@ -38,7 +38,6 @@ function Privacy() {
           Anything a coach prints, exports or shows on their screen is then in their hands and
           outside our control.
         </li>
-        <li>Exercises added to the shared exercise list can be seen by every coach, and are not removed when an account is deleted.</li>
         <li>Our hosting provider (Amazon Web Services) stores and processes the data for us.</li>
       </ul>
 

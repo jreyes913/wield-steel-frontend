@@ -17,9 +17,7 @@ function BodyWeightChart({ athleteId }) {
     async function loadPoints() {
       setError("");
       try {
-        const loadedPoints = await getBodyWeightProgress(athleteId);
-        // Lifts logged without a body weight come back as null; there is nothing to plot.
-        setPoints(loadedPoints.filter((point) => point.body_weight !== null));
+        setPoints(await getBodyWeightProgress(athleteId));
       } catch (err) {
         setError(err.message);
       }

@@ -5,7 +5,7 @@ import LegalPage from "../components/LegalPage.jsx";
 /** The Terms of Service page (draft until a lawyer has reviewed it). */
 function Terms() {
   return (
-    <LegalPage title="Terms of Service" updated="2026-12-30">
+    <LegalPage title="Terms of Service" updated="2026-12-31">
       <h2>The service</h2>
       <p>
         This is a tool for coaches: you record your athletes&apos; training, plan their programs
@@ -44,7 +44,6 @@ function Terms() {
       <h2>What you may do</h2>
       <ul>
         <li>Do not try to break or overload the service.</li>
-        <li>Do not add misleading or offensive entries to the shared exercise list.</li>
       </ul>
 
       <h2>Not medical advice</h2>

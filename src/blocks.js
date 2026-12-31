@@ -9,7 +9,7 @@
  * @param {number} index  Position of the block in the day, starting at 0.
  * @returns {string}
  */
-export function blockLabel(index) {
+function blockLabel(index) {
   let label = "";
   let n = index + 1;
   while (n > 0) {
