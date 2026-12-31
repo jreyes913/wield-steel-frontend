@@ -65,6 +65,8 @@ src/
   subsetFields.js     The boxes of an exercise being added or edited, and checking them.
   programFields.js    How a planned exercise's numbers are shown.
   useExercises.js     Loads the exercise list and muscle groups.
+  coach.js            The signed-in coach, loaded once and shared with every page.
+  units.js            Putting the coach's unit (kg/cm or lb/in) beside numbers.
   formHelpers.js      Small helpers: parsing typed numbers, dates, JSON downloads.
   setSelection.js     useSetSelection: which sets are ticked in a day's sets.
   setActions.js       useSetActions: what Copy and Delete do to the ticked sets.
@@ -83,7 +85,7 @@ src/
     Programs.jsx      List of programs + form to create one.
     ProgramDetail.jsx One program: assigned athletes, name and dates, days.
     Exercises.jsx     Every exercise with its Difficulty and Complexity (read-only).
-    Profile.jsx       The coach's name; download all data; delete the account.
+    Profile.jsx       The coach's name and unit (kg or lb); download all data; delete the account.
     GetStarted.jsx    How to use the app and what the words mean.
     Privacy.jsx       Privacy Policy (public, draft). Terms.jsx is the Terms of Service.
   components/
@@ -96,7 +98,7 @@ src/
                LiftDatePicker, HistoricalLiftPanel, SessionForm
     Programs:  ProgramDayCard, ProgramSetColumn, ProgramSubsetCell, NewProgramSet,
                ProgramForm
-    Shared:    SetBlock, SetLead, SetActionsToolbar, SetsSummary, SubsetValues, SubsetForm,
+    Shared:    UnitHint, SetBlock, SetLead, SetActionsToolbar, SetsSummary, SubsetValues, SubsetForm,
                NewSetBlock, ExerciseSelect, SavedNote, PageError, LoadError
     Charts:    BodyWeightChart, StrengthChart, DailyMaxChart
   styles/
@@ -207,7 +209,9 @@ fields as `null`, not `""`.
 - A program day's targets are copied into the lift. Changing the program later changes nothing
   already logged. A lift follows one day only (409 for another).
 - Deleting a large athlete or account can answer 202; `api.js` repeats the request until done.
-- `reps` and `rir` are whole numbers; `weight` can be a decimal; dates are `YYYY-MM-DD`.
+- `reps`, `rir` and `height` are whole numbers; `weight` and `body_weight` can be decimals; dates
+  are `YYYY-MM-DD`.
+- `weight_unit` (`kg`, `lb` or null) only labels numbers. Nothing is ever converted.
 - The API allows GET, POST, PUT and DELETE only (CORS).
 
 ## Legal pages

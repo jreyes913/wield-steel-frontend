@@ -5,7 +5,8 @@
 // unsaved until Save set or Save all stores them. A set with anything saved shows exactly
 // what is saved.
 
-import { formatWeight, parseEntry } from "./formHelpers.js";
+import { parseEntry } from "./formHelpers.js";
+import { amount } from "./units.js";
 import { PERFORMED_FIELDS } from "./subsetFields.js";
 
 /** @typedef {import("./types.js").Lift} Lift */
@@ -96,12 +97,13 @@ export function parseValues(values) {
 }
 
 /**
- * "5 × 225, RIR 2" for a target or a past result; "" when there is nothing.
+ * "5 × 225 lb, RIR 2" for a target or a past result; "" when there is nothing.
  * @param {{ reps: number | null, rir: number | null, weight: number | null }} values
+ * @param {string | null} [unit]  The coach's, if they have chosen one.
  */
-export function describeSet({ reps, rir, weight }) {
+export function describeSet({ reps, rir, weight }, unit = null) {
   if (reps === null && rir === null && weight === null) return "";
-  let out = `${reps ?? "–"} × ${formatWeight(weight)}`;
+  let out = `${reps ?? "–"} × ${amount(weight, unit)}`;
   if (rir !== null) out += `, RIR ${rir}`;
   return out;
 }

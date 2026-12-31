@@ -8,6 +8,7 @@ import SubsetValues from "./SubsetValues.jsx";
 import { targetValues } from "../programFields.js";
 import { showCell } from "../showCell.js";
 import { TARGET_FIELDS } from "../subsetFields.js";
+import { useUnit } from "../coach.js";
 import { useAction } from "../useAction.js";
 
 /**
@@ -25,6 +26,7 @@ function ProgramSubsetCell({
   onChanged,
   onError,
 }) {
+  const unit = useUnit();
   const [isEditing, setIsEditing] = useState(false);
   const { busy, run } = useAction(onError);
 
@@ -46,7 +48,7 @@ function ProgramSubsetCell({
     return (
       <li className="subset">
         <span className="subset-exercise">{subset.exercise.name}</span>
-        <SubsetValues values={targetValues(subset)} />
+        <SubsetValues values={targetValues(subset, unit)} />
         <div className="subset-actions">
           <button type="button" onClick={() => setIsEditing(true)}>Edit</button>
           <button type="button" className="danger" disabled={busy} onClick={handleDelete}>Delete</button>

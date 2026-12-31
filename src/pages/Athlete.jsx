@@ -22,8 +22,10 @@ import PageError from "../components/PageError.jsx";
 import SavedNote from "../components/SavedNote.jsx";
 import StrengthChart from "../components/StrengthChart.jsx";
 import { flagReasons } from "../athleteStats.js";
-import { downloadJson, formatDate, todayAsDateString } from "../formHelpers.js";
+import { useUnit } from "../coach.js";
+import { downloadJson, formatDate, formatWeight, todayAsDateString } from "../formHelpers.js";
 import { clearUnsaved, confirmLeave } from "../unsaved.js";
+import { amount, heightUnit, withUnit } from "../units.js";
 import { useAction } from "../useAction.js";
 import { useExercises } from "../useExercises.js";
 import { usePageTitle } from "../usePageTitle.js";
@@ -41,6 +43,7 @@ function Athlete() {
 /** @param {{ id: number }} props */
 function AthletePage({ id }) {
   const navigate = useNavigate();
+  const unit = useUnit();
   const [athlete, setAthlete] = useState(/** @type {AthleteDetail | null} */ (null));
   const [lifts, setLifts] = useState(/** @type {LiftSummary[]} */ ([]));
   const [programs, setPrograms] = useState(/** @type {AthleteProgram[]} */ ([]));
@@ -171,14 +174,14 @@ function AthletePage({ id }) {
         <div className="table-wrap">
           <table className="data-table data-table--compact">
             <thead>
-              <tr><th>Date</th><th>Program day</th><th className="num">Body weight</th><th><span className="visually-hidden">Actions</span></th></tr>
+              <tr><th>Date</th><th>Program day</th><th className="num">{withUnit("Body weight", unit)}</th><th><span className="visually-hidden">Actions</span></th></tr>
             </thead>
             <tbody>
               {lifts.map((lift) => (
                 <tr key={lift.id}>
                   <td><Link className="row-link" to={`/athletes/${id}/lifts/${lift.id}`}>{formatDate(lift.date)}</Link></td>
                   <td>{lift.program_day_name ?? "–"}</td>
-                  <td className="num">{lift.body_weight ?? "–"}</td>
+                  <td className="num">{formatWeight(lift.body_weight)}</td>
                   <td className="actions">
                     <button type="button" className="danger" aria-label={`Delete session on ${formatDate(lift.date)}`} disabled={busy} onClick={() => handleDeleteLift(lift)}>
                       Delete
@@ -216,7 +219,7 @@ function AthletePage({ id }) {
         ) : (
           <>
             <p>
-              Date of birth {athlete.dob ? formatDate(athlete.dob) : "–"} · Gender {athlete.gender ?? "–"} · Height {athlete.height ?? "–"}
+              Date of birth {athlete.dob ? formatDate(athlete.dob) : "–"} · Gender {athlete.gender ?? "–"} · Height {amount(athlete.height, heightUnit(unit))}
             </p>
             <div className="button-row">
               <button type="button" onClick={() => { setDone(""); setIsEditing(true); }}>Edit</button>

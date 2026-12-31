@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { getBodyWeightProgress } from "../api.js";
+import { useUnit } from "../coach.js";
 import { formatDate } from "../formHelpers.js";
+import { withUnit } from "../units.js";
 import "../chartSetup.js";
 
 /** @typedef {import("../types.js").BodyWeightPoint} BodyWeightPoint */
 
 /** @param {{ athleteId: number }} props */
 function BodyWeightChart({ athleteId }) {
+  const unit = useUnit();
   const [points, setPoints] = useState(/** @type {BodyWeightPoint[]} */ ([]));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,7 +34,7 @@ function BodyWeightChart({ athleteId }) {
     labels: points.map((point) => formatDate(point.date)),
     datasets: [
       {
-        label: "Body weight",
+        label: withUnit("Body weight", unit),
         data: points.map((point) => point.body_weight),
       },
     ],

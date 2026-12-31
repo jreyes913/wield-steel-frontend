@@ -24,7 +24,7 @@ export const TERMS = [
   {
     term: "Weight",
     meaning:
-      "What was lifted. The app has no units, so use one (kg or lb) and keep to it. Decimals are fine.",
+      "What was lifted, in kg or lb: choose which on Profile. It only labels the numbers; nothing is converted. Decimals are fine.",
   },
   {
     term: "RIR (reps in reserve)",
@@ -37,7 +37,7 @@ export const TERMS = [
   },
   {
     term: "Body weight",
-    meaning: "The athlete's own weight on the day, as a whole number. Optional; it feeds the Body weight chart.",
+    meaning: "The athlete's own weight on the day, such as 80.5. Optional; it feeds the Body weight chart.",
   },
   {
     term: "Program",

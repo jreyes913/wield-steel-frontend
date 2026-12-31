@@ -55,7 +55,7 @@
  * @property {number} id
  * @property {number} athlete_id
  * @property {string} date  YYYY-MM-DD.
- * @property {number | null} body_weight  Whole number.
+ * @property {number | null} body_weight  May have decimals.
  * @property {number | null} program_lift_id  The program day it follows, if any.
  * @property {string | null} program_name
  * @property {string | null} program_day_name
@@ -138,7 +138,10 @@
 
 // ---------- Coach, athletes, groups, notes ----------
 
-/** The signed-in coach. @typedef {{ id: number, first_name: string | null, last_name: string | null }} Coach */
+/**
+ * The signed-in coach. weight_unit labels weights; "kg" also means cm, "lb" inches.
+ * @typedef {{ id: number, first_name: string | null, last_name: string | null, weight_unit: WeightUnit }} Coach
+ */
 
 /**
  * @typedef {object} AthleteFields
@@ -279,3 +282,5 @@
  */
 
 export {};
+
+/** @typedef {"kg" | "lb" | null} WeightUnit  Null until the coach chooses. */

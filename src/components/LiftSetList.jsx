@@ -10,6 +10,7 @@ import { createLiftSet, deleteLiftSet } from "../api.js";
 import LiftSetColumn from "./LiftSetColumn.jsx";
 import NewLiftSet from "./NewLiftSet.jsx";
 import NewSetBlock from "./NewSetBlock.jsx";
+import UnitHint from "./UnitHint.jsx";
 import SetActionsToolbar from "./SetActionsToolbar.jsx";
 import SetBlock from "./SetBlock.jsx";
 import { groupSetsIntoBlocks } from "../blocks.js";
@@ -69,6 +70,7 @@ function LiftSetList({ lift, readOnly = false, results, exercises, muscleGroups,
         <p>{readOnly ? "No sets were recorded in this session." : "No sets yet. Add the first one under New set."}</p>
       )}
       {!readOnly && <p className="hint">{RIR_HINT}</p>}
+      {!readOnly && <UnitHint />}
       {!readOnly && lift.sets.length > 0 && (
         <SetActionsToolbar
           selection={selection}

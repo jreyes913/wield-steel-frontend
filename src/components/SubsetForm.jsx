@@ -4,6 +4,8 @@
 
 import { useState } from "react";
 import ExerciseSelect from "./ExerciseSelect.jsx";
+import { useUnit } from "../coach.js";
+import { withUnit } from "../units.js";
 import { readSubset } from "../subsetFields.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
@@ -24,6 +26,7 @@ function SubsetForm({ exercises, muscleGroups, fields, subset, submitLabel, onSu
   const start = { exercise: asText(subset?.exercise.id) };
   for (const { name } of fields) start[name] = asText(subset?.[name]);
 
+  const unit = useUnit();
   const [typed, setTyped] = useState(start);
   const [error, setError] = useState("");
   const { busy, run } = useAction(setError);
@@ -58,7 +61,7 @@ function SubsetForm({ exercises, muscleGroups, fields, subset, submitLabel, onSu
       <div className="subset-values">
         {fields.map(({ name, label, whole }) => (
           <label key={name}>
-            {label}
+            {name === "weight" ? withUnit(label, unit) : label}
             {/* Text boxes with a number keyboard, for the same reasons as in SubsetEntry. */}
             <input
               type="text"

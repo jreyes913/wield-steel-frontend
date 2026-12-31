@@ -1,10 +1,10 @@
-// Profile page: the coach's name, exporting everything, and deleting the account.
+// Profile page: the coach's name and unit, exporting everything, and deleting the account.
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { signOut } from "aws-amplify/auth";
-import { deleteMyAccount, exportMyData, getMe, updateMe } from "../api.js";
-import LoadError from "../components/LoadError.jsx";
+import { deleteMyAccount, exportMyData, updateMe } from "../api.js";
 import SavedNote from "../components/SavedNote.jsx";
+import { useCoach } from "../coach.js";
 import { downloadJson } from "../formHelpers.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
@@ -13,9 +13,15 @@ import { usePageTitle } from "../usePageTitle.js";
 /** What has to be typed to delete the account. The backend asks for the same word. */
 const CONFIRM_WORD = "DELETE";
 
+/** The fields as the boxes hold them. @param {import("../types.js").Coach} coach */
+const asTyped = (coach) => ({
+  first: coach.first_name ?? "",
+  last: coach.last_name ?? "",
+  unit: coach.weight_unit ?? "",
+});
+
 function Profile() {
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const { coach, setCoach } = useCoach();
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [downloadError, setDownloadError] = useState("");
@@ -23,42 +29,27 @@ function Profile() {
   const [downloaded, setDownloaded] = useState(false);
   const saving = useAction(setSaveError);
   const downloading = useAction(setDownloadError);
-  // The names as last saved.
-  const [stored, setStored] = useState({ first: "", last: "" });
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const changed = firstName !== stored.first || lastName !== stored.last;
+  // CoachGate has loaded the coach before any page shows.
+  const stored = asTyped(coach);
+  const [typed, setTyped] = useState(stored);
+  const changed = Object.keys(stored).some((name) => typed[name] !== stored[name]);
   useUnsaved(changed);
   usePageTitle("Profile");
 
-  /** @param {import("../types.js").Coach} coach */
-  const show = useCallback((coach) => {
-    const names = { first: coach.first_name ?? "", last: coach.last_name ?? "" };
-    setStored(names);
-    setFirstName(names.first);
-    setLastName(names.last);
-  }, []);
-
-  const load = useCallback(async () => {
-    setLoadError("");
-    try {
-      show(await getMe());
-    } catch (err) {
-      setLoadError(err.message);
-    }
-    setLoading(false);
-  }, [show]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const change = (name, value) => setTyped((current) => ({ ...current, [name]: value }));
 
   async function handleSubmit(event) {
     event.preventDefault();
     const worked = await saving.run(async () => {
-      show(await updateMe({ first_name: firstName.trim() || null, last_name: lastName.trim() || null }));
+      const updated = await updateMe({
+        first_name: typed.first.trim() || null,
+        last_name: typed.last.trim() || null,
+        weight_unit: /** @type {import("../types.js").WeightUnit} */ (typed.unit || null),
+      });
+      setCoach(updated);
+      setTyped(asTyped(updated));
     });
     setSaved(worked);
   }
@@ -88,20 +79,6 @@ function Profile() {
     }
   }
 
-  if (loading) {
-    return <p className="state">Loading…</p>;
-  }
-
-  // Without the names there is nothing to edit: saving blank boxes would erase them.
-  if (loadError) {
-    return (
-      <div>
-        <h1>Profile</h1>
-        <LoadError message={loadError} onRetry={() => { setLoading(true); load(); }} />
-      </div>
-    );
-  }
-
   return (
     <div>
       <h1>Profile</h1>
@@ -109,15 +86,28 @@ function Profile() {
       <form onSubmit={handleSubmit}>
         <label>
           First name
-          <input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+          <input value={typed.first} onChange={(e) => change("first", e.target.value)} />
         </label>
         <label>
           Last name
-          <input value={lastName} onChange={(e) => setLastName(e.target.value)} />
+          <input value={typed.last} onChange={(e) => change("last", e.target.value)} />
         </label>
+        <fieldset className="unit-choice">
+          <legend>Weights in</legend>
+          {["kg", "lb"].map((unit) => (
+            <label key={unit} className="pick">
+              <input type="radio" name="weight-unit" checked={typed.unit === unit} onChange={() => change("unit", unit)} />
+              <span>{unit}</span>
+            </label>
+          ))}
+        </fieldset>
+        <p className="hint">
+          Heights follow it: kg means cm, lb means inches. This changes the label only.
+          Numbers you&apos;ve already entered stay as they are.
+        </p>
         {saveError && <p className="field-error" role="alert">{saveError}</p>}
         <div className="button-row">
-          <button type="submit" disabled={saving.busy}>{saving.busy ? "Saving…" : "Save name"}</button>
+          <button type="submit" disabled={saving.busy}>{saving.busy ? "Saving…" : "Save profile"}</button>
           <SavedNote show={saved && !changed} />
         </div>
       </form>

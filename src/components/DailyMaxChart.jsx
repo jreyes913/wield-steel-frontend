@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { getStrengthProgress } from "../api.js";
+import { useUnit } from "../coach.js";
 import { formatDate } from "../formHelpers.js";
+import { withUnit } from "../units.js";
 import "../chartSetup.js";
 
 /**
@@ -12,6 +14,7 @@ import "../chartSetup.js";
  * @param {import("../types.js").ExerciseRef} props.exercise
  */
 function DailyMaxChart({ athleteId, exercise }) {
+  const unit = useUnit();
   const [days, setDays] = useState(/** @type {import("../types.js").StrengthProgress["days"] | null} */ (null));
   const [error, setError] = useState("");
 
@@ -35,7 +38,7 @@ function DailyMaxChart({ athleteId, exercise }) {
       <Line
         data={{
           labels: days.map((day) => formatDate(day.date)),
-          datasets: [{ label: `${exercise.name}: estimated 1RM`, data: days.map((day) => day.daily_1rm) }],
+          datasets: [{ label: withUnit(`${exercise.name}: estimated 1RM`, unit), data: days.map((day) => day.daily_1rm) }],
         }}
       />
     );

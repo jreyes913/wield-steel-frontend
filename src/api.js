@@ -112,7 +112,7 @@ async function deleteInRounds(path, confirm) {
 export const getMe = () => request("GET", "/me");
 
 /**
- * @param {{ first_name?: string | null, last_name?: string | null }} fields
+ * @param {{ first_name?: string | null, last_name?: string | null, weight_unit?: import("./types.js").WeightUnit }} fields
  * @returns {Promise<Coach>}
  */
 export const updateMe = (fields) => request("PUT", "/me", fields);

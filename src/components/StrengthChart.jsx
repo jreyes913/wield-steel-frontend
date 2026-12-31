@@ -5,10 +5,15 @@ import { Line } from "react-chartjs-2";
 import { getStrengthProgress } from "../api.js";
 import ExerciseSelect from "./ExerciseSelect.jsx";
 import { METRIC_HELP } from "../glossary.js";
+import { useUnit } from "../coach.js";
 import { formatDate } from "../formHelpers.js";
+import { withUnit } from "../units.js";
 import "../chartSetup.js";
 
 /** @typedef {import("../types.js").StrengthProgress} StrengthProgress */
+
+// The metrics that are weights, so carry the coach's unit. The others are ratios or scores.
+const WEIGHTS = ["weight", "e1rm", "daily_1rm"];
 
 // Metric name (what the backend calls it) -> text shown in the dropdown.
 const METRIC_LABELS = {
@@ -28,6 +33,7 @@ const METRIC_LABELS = {
  * @param {number} [props.mainExerciseId]  Shown first, so the chart doesn't start empty.
  */
 function StrengthChart({ athleteId, exercises, muscleGroups, mainExerciseId }) {
+  const unit = useUnit();
   const [selectedExerciseId, setSelectedExerciseId] = useState(String(mainExerciseId ?? ""));
   const [selectedMetric, setSelectedMetric] = useState("daily_1rm");
   const [startDate, setStartDate] = useState("");
@@ -87,7 +93,10 @@ function StrengthChart({ athleteId, exercises, muscleGroups, mainExerciseId }) {
       labels: points.map((point) => point.label),
       datasets: [
         {
-          label: `${strength.exercise.name}: ${METRIC_LABELS[selectedMetric]}`,
+          label: withUnit(
+            `${strength.exercise.name}: ${METRIC_LABELS[selectedMetric]}`,
+            WEIGHTS.includes(selectedMetric) ? unit : null
+          ),
           data: points.map((point) => point.value),
         },
       ],

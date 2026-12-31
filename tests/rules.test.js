@@ -6,6 +6,8 @@ import { searchExercises } from "../src/exerciseSearch.js";
 import { formatDate, parseEntry } from "../src/formHelpers.js";
 import { entryFor, parseValues } from "../src/sessionEntry.js";
 import { PERFORMED_FIELDS, readSubset, TARGET_FIELDS } from "../src/subsetFields.js";
+import { amount, heightUnit, withUnit } from "../src/units.js";
+import { describeSet } from "../src/sessionEntry.js";
 
 test("errors name fields as the forms do, and never show codes", () => {
   assert.equal(errorMessage(400, "body_weight must be a whole number"), "Body weight must be a whole number");
@@ -84,4 +86,17 @@ test("ratings are put into words, leaving out what is missing", () => {
   assert.equal(describeRatings(EXERCISES[0]), "Difficulty 4 of 5 · High complexity");
   assert.equal(describeRatings(EXERCISES[1]), "Difficulty 2 of 5");
   assert.equal(describeRatings(EXERCISES[2]), "");
+});
+
+test("a unit only labels numbers, and none is shown until one is chosen", () => {
+  assert.equal(amount(80.5, "kg"), "80.5 kg");
+  assert.equal(amount(80.5, "lb"), "80.5 lb");
+  assert.equal(amount(80.5, null), "80.5");
+  assert.equal(amount(null, "kg"), "–");
+  assert.equal(withUnit("Weight", null), "Weight");
+  assert.equal(withUnit("Weight", "lb"), "Weight (lb)");
+  assert.deepEqual([heightUnit("kg"), heightUnit("lb"), heightUnit(null)], ["cm", "in", null]);
+  assert.equal(describeSet({ reps: 5, rir: 2, weight: 225 }, "lb"), "5 × 225 lb, RIR 2");
+  assert.equal(describeSet({ reps: 5, rir: null, weight: null }, "kg"), "5 × –");
+  assert.equal(parseEntry("80,5", false), 80.5);
 });

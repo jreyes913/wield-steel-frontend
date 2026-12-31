@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import SavedNote from "./SavedNote.jsx";
+import UnitHint from "./UnitHint.jsx";
 import { updateLift } from "../api.js";
+import { useUnit } from "../coach.js";
 import { parseEntry } from "../formHelpers.js";
+import { withUnit } from "../units.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
 
@@ -14,6 +17,7 @@ import { useAction } from "../useAction.js";
  * @param {() => void} props.onDelete
  */
 function SessionForm({ lift, onChanged, onDelete }) {
+  const unit = useUnit();
   const [date, setDate] = useState(lift.date);
   const [bodyWeight, setBodyWeight] = useState(String(lift.body_weight ?? ""));
   const [error, setError] = useState("");
@@ -25,9 +29,9 @@ function SessionForm({ lift, onChanged, onDelete }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const weight = parseEntry(bodyWeight, true);
+    const weight = parseEntry(bodyWeight, false);
     if (weight === undefined) {
-      setError("Body weight must be a whole number, such as 180.");
+      setError("Body weight must be a number, such as 80.5.");
       return;
     }
     const worked = await run(async () => {
@@ -48,14 +52,15 @@ function SessionForm({ lift, onChanged, onDelete }) {
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
       </label>
       <label>
-        Body weight (whole number, optional)
+        {withUnit("Body weight", unit)}, optional
         <input
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
           value={bodyWeight}
           onChange={(e) => { setError(""); setBodyWeight(e.target.value); }}
         />
       </label>
+      <UnitHint />
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="button-row">
         <button type="submit" className="secondary" disabled={busy}>{busy ? "Saving…" : "Save date and weight"}</button>

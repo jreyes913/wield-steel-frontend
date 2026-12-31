@@ -3,7 +3,9 @@
 // buttons pick a different date or close the comparison.
 
 import { useState } from "react";
+import { useUnit } from "../coach.js";
 import { formatDate } from "../formHelpers.js";
+import { amount } from "../units.js";
 import LiftSetList from "./LiftSetList.jsx";
 
 /**
@@ -16,6 +18,7 @@ import LiftSetList from "./LiftSetList.jsx";
 function HistoricalLiftPanel({ lift, onChangeDate, onRemove }) {
   // On a narrow screen the panel sits below the lift being edited and starts closed,
   // so the lift in use comes first. Side by side (wide screens) it is always open.
+  const unit = useUnit();
   const [isOpen, setIsOpen] = useState(() => !window.matchMedia("(max-width: 1100px)").matches);
 
   return (
@@ -42,7 +45,7 @@ function HistoricalLiftPanel({ lift, onChangeDate, onRemove }) {
 
       {lift && (
         <div className="lift-history-body" hidden={!isOpen}>
-          <p className="lift-history-detail">Body weight: {lift.body_weight ?? "–"}</p>
+          <p className="lift-history-detail">Body weight: {amount(lift.body_weight, unit)}</p>
           <h4>Sets</h4>
           <LiftSetList lift={lift} readOnly />
         </div>

@@ -13,6 +13,7 @@ import AssignedAthletes from "../components/AssignedAthletes.jsx";
 import LoadError from "../components/LoadError.jsx";
 import PageError from "../components/PageError.jsx";
 import ProgramForm from "../components/ProgramForm.jsx";
+import UnitHint from "../components/UnitHint.jsx";
 import { RIR_HINT, TARGET_HINT } from "../glossary.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
@@ -95,6 +96,7 @@ function ProgramPage({ id }) {
       <h4>Days</h4>
       {program.days.length === 0 && <p className="state">No days yet. Add the first one below, such as Leg day, then fill it with sets.</p>}
       {program.days.length > 0 && <p className="hint">{RIR_HINT} {TARGET_HINT}</p>}
+      {program.days.length > 0 && <UnitHint />}
       {program.days.map((day) => (
         <ProgramDayCard
           key={day.id}

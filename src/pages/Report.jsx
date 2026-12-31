@@ -8,7 +8,9 @@ import { getAthlete } from "../api.js";
 import BodyWeightChart from "../components/BodyWeightChart.jsx";
 import DailyMaxChart from "../components/DailyMaxChart.jsx";
 import LoadError from "../components/LoadError.jsx";
-import { formatDate, formatWeight, todayAsDateString } from "../formHelpers.js";
+import { useUnit } from "../coach.js";
+import { formatDate, todayAsDateString } from "../formHelpers.js";
+import { amount } from "../units.js";
 import { usePageTitle } from "../usePageTitle.js";
 
 /** How many of the most-trained exercises get a chart. */
@@ -22,6 +24,7 @@ function Report() {
 
 /** @param {{ id: number }} props */
 function ReportPage({ id }) {
+  const unit = useUnit();
   const [athlete, setAthlete] = useState(/** @type {import("../types.js").AthleteDetail | null} */ (null));
   const [error, setError] = useState("");
 
@@ -82,9 +85,9 @@ function ReportPage({ id }) {
                 <tr key={best.exercise.id}>
                   <td>{best.exercise.name}</td>
                   <td className="num">
-                    {best.top_weight === null ? "–" : `${formatWeight(best.top_weight)} × ${best.top_reps}`}
+                    {best.top_weight === null ? "–" : `${amount(best.top_weight, unit)} × ${best.top_reps}`}
                   </td>
-                  <td className="num">{formatWeight(best.best_e1rm)}</td>
+                  <td className="num">{amount(best.best_e1rm, unit)}</td>
                 </tr>
               ))}
             </tbody>

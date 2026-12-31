@@ -4,7 +4,9 @@
 
 import { useEffect, useState } from "react";
 import { getAthleteLifts } from "../api.js";
+import { useUnit } from "../coach.js";
 import { formatDate } from "../formHelpers.js";
+import { amount } from "../units.js";
 import LiftDatePicker from "./LiftDatePicker.jsx";
 
 /** @typedef {import("../types.js").LiftSummary} LiftSummary */
@@ -18,6 +20,7 @@ import LiftDatePicker from "./LiftDatePicker.jsx";
  * @param {import("../types.js").OnError} props.onError  A state setter (the same every render).
  */
 function CompareLiftPicker({ currentLift, selectedLiftId, onPick, onCancel, onError }) {
+  const unit = useUnit();
   const [lifts, setLifts] = useState(/** @type {LiftSummary[] | null} */ (null));
   // Set when the picked date has more than one lift, so the user chooses which.
   const [dateWithSeveralLifts, setDateWithSeveralLifts] = useState("");
@@ -86,7 +89,7 @@ function CompareLiftPicker({ currentLift, selectedLiftId, onPick, onCancel, onEr
             <button key={lift.id} type="button" onClick={() => onPick(lift.id)}>
               Session {index + 1}
               {lift.body_weight !== null && lift.body_weight !== undefined
-                ? ` · body weight ${lift.body_weight}`
+                ? ` · body weight ${amount(lift.body_weight, unit)}`
                 : ""}
             </button>
           ))}

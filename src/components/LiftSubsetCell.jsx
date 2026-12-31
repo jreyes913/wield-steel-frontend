@@ -7,7 +7,9 @@ import { updateLiftSubset, deleteLiftSubset } from "../api.js";
 import ExerciseSelect from "./ExerciseSelect.jsx";
 import SubsetEntry from "./SubsetEntry.jsx";
 import SubsetValues from "./SubsetValues.jsx";
+import { useUnit } from "../coach.js";
 import { formatWeight } from "../formHelpers.js";
+import { withUnit } from "../units.js";
 import { useAction } from "../useAction.js";
 
 /**
@@ -32,6 +34,7 @@ function LiftSubsetCell({
   onChanged,
   onError,
 }) {
+  const unit = useUnit();
   const [isChanging, setIsChanging] = useState(false);
 
   const { busy, run } = useAction(onError);
@@ -61,7 +64,7 @@ function LiftSubsetCell({
           values={[
             { label: "Reps", value: subset.reps ?? "–" },
             { label: "RIR", value: subset.rir ?? "–" },
-            { label: "Weight", value: formatWeight(subset.weight) },
+            { label: withUnit("Weight", unit), value: formatWeight(subset.weight) },
           ]}
         />
       </li>

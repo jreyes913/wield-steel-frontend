@@ -1,10 +1,12 @@
 // Planned against performed, one table per exercise, from what is saved on the lift.
 // Shown once a planned session has something recorded.
 
+import { useUnit } from "../coach.js";
 import { describeSet, outcome } from "../sessionEntry.js";
 
 /** @param {{ lift: import("../types.js").Lift }} props */
 function SessionSummary({ lift }) {
+  const unit = useUnit();
   const exercises = new Map();
   let performed = false;
   for (const set of lift.sets) {
@@ -40,8 +42,8 @@ function SessionSummary({ lift }) {
                 {rows.map(({ subset, set, result }) => (
                   <tr key={subset.id}>
                     <td>{set}</td>
-                    <td>{describeSet({ reps: subset.target_reps, rir: subset.target_rir, weight: subset.target_weight })}</td>
-                    <td>{subset.reps === null ? "–" : describeSet(subset)}</td>
+                    <td>{describeSet({ reps: subset.target_reps, rir: subset.target_rir, weight: subset.target_weight }, unit)}</td>
+                    <td>{subset.reps === null ? "–" : describeSet(subset, unit)}</td>
                     <td className={`summary-${result.status}`}>{result.text}</td>
                   </tr>
                 ))}

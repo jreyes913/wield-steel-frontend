@@ -217,3 +217,33 @@
   color: var(--color-disabled-text);
   border-color: var(--color-border-subtle);
 }
+
+/* "Weights in: kg / lb" on Profile. */
+.unit-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+
+  align-items: center;
+
+  margin: 0 0 var(--space-2);
+  padding: 0;
+
+  border: none;
+}
+
+.unit-choice legend {
+  float: left;
+  margin-right: var(--space-2);
+  padding: 0;
+
+  font-family: var(--font-subheading);
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-medium);
+}
+
+.unit-link {
+  display: inline-block;
+  padding-block: var(--space-2);
+}

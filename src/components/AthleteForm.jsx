@@ -1,7 +1,10 @@
 // The fields of an athlete's profile, for adding one and for editing one.
 
 import { useState } from "react";
+import UnitHint from "./UnitHint.jsx";
+import { useUnit } from "../coach.js";
 import { parseEntry } from "../formHelpers.js";
+import { heightUnit } from "../units.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
 
@@ -19,6 +22,7 @@ const emptyToNull = (text) => (text.trim() === "" ? null : text.trim());
  * @param {() => void} props.onCancel
  */
 function AthleteForm({ athlete, submitLabel, onSubmit, onCancel }) {
+  const length = heightUnit(useUnit());
   const [firstName, setFirstName] = useState(athlete?.first_name ?? "");
   const [lastName, setLastName] = useState(athlete?.last_name ?? "");
   const [dob, setDob] = useState(athlete?.dob ?? "");
@@ -39,7 +43,7 @@ function AthleteForm({ athlete, submitLabel, onSubmit, onCancel }) {
     event.preventDefault();
     const parsedHeight = parseEntry(height, true);
     if (parsedHeight === undefined) {
-      setError("Height must be a whole number, such as 180. Leave out feet and inches marks.");
+      setError(`Height must be a whole number, such as ${length === "in" ? "71" : "180"}. Leave out feet and inches marks.`);
       return;
     }
     await run(() =>
@@ -77,9 +81,10 @@ function AthleteForm({ athlete, submitLabel, onSubmit, onCancel }) {
         </select>
       </label>
       <label>
-        Height (whole number, optional)
+        Height ({length ? `${length}, ` : ""}whole number, optional)
         <input inputMode="numeric" autoComplete="off" value={height} onChange={(e) => { setError(""); setHeight(e.target.value); }} />
       </label>
+      <UnitHint />
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="button-row">
         <button type="submit" disabled={busy}>{busy ? "Saving…" : submitLabel}</button>

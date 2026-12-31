@@ -23,6 +23,14 @@ function GetStarted() {
       <h1>Get Started</h1>
 
       <section className="card">
+        <h4>Set your unit</h4>
+        <p>
+          On <Link to="/profile">Profile</Link>, choose <strong>Weights in: kg or lb</strong>. Heights
+          follow it (cm or inches). It only labels numbers: nothing you have entered is converted.
+        </p>
+      </section>
+
+      <section className="card">
         <h4>Add your athletes</h4>
         <ol className="steps">
           <li>On <strong>Athletes</strong>, press Add athlete. Only a first name is needed. Athletes have no account; you enter everything, with their permission.</li>

@@ -1,19 +1,22 @@
 // Only coaches can use the app. Athletes may still hold a sign-in from before, so the
-// backend is asked who this is before any page is shown.
+// backend is asked who this is before any page is shown. The answer is shared with the pages
+// (see coach.js).
 
 import { useEffect, useState } from "react";
 import { getMe } from "../api.js";
+import { CoachContext } from "../coach.js";
 
 /** @param {{ signOut?: () => void, children: import("react").ReactNode }} props */
 function CoachGate({ signOut, children }) {
   // "checking", "ok", or { message, canRetry }.
   const [state, setState] = useState(/** @type {string | { message: string, canRetry: boolean }} */ ("checking"));
   const [attempt, setAttempt] = useState(0);
+  const [coach, setCoach] = useState(/** @type {import("../types.js").Coach | null} */ (null));
 
   useEffect(() => {
     async function check() {
       try {
-        await getMe();
+        setCoach(await getMe());
         setState("ok");
       } catch (err) {
         setState({ message: err.message, canRetry: err.status !== 403 });
@@ -22,7 +25,9 @@ function CoachGate({ signOut, children }) {
     check();
   }, [attempt]);
 
-  if (state === "ok") return children;
+  if (state === "ok") {
+    return <CoachContext.Provider value={{ coach, setCoach }}>{children}</CoachContext.Provider>;
+  }
 
   return (
     <main className="page gate">

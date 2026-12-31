@@ -25,6 +25,7 @@ const FIELD_LABELS = {
   name: "Name",
   date: "Date",
   body: "Note",
+  weight_unit: "Weights in",
 };
 
 /**
