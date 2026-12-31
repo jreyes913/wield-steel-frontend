@@ -7,6 +7,8 @@ import { undoDelete } from "../api.js";
 import { currentOffer, dismissUndo, undoLast, useUndoOffer } from "../undo.js";
 
 const GAP = 8;
+// Longer than the browser's own smooth scroll to a newly focused control.
+const SCROLL_SETTLED_MS = 500;
 
 /** Scrolls so that neither bar at the bottom of the screen covers the focused control. */
 function keepFocusClear() {
@@ -43,11 +45,19 @@ function UndoBar({ hidden }) {
       keepFocusClear();
     });
     observer.observe(bar.current);
-    const onFocus = () => requestAnimationFrame(keepFocusClear);
+    // Looked at again once the page has stopped moving: while it scrolls, the control isn't
+    // yet where it will end up.
+    let settled;
+    const onFocus = () => {
+      requestAnimationFrame(keepFocusClear);
+      clearTimeout(settled);
+      settled = setTimeout(keepFocusClear, SCROLL_SETTLED_MS);
+    };
     document.addEventListener("focusin", onFocus);
     return () => {
       observer.disconnect();
       document.removeEventListener("focusin", onFocus);
+      clearTimeout(settled);
       root.style.removeProperty("--undo-height");
     };
   }, []);
