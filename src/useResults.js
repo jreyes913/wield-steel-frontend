@@ -71,8 +71,15 @@ export function useResults(lift, onSaved, onError) {
     setSaving(false);
   }
 
+  /** Whether something typed for any of these subsets isn't saved. A suggestion nobody
+   *  touched doesn't count: it comes back with the set.
+   *  @param {{ id: number }[]} which  Default: all. */
+  const hasTyped = (which = subsets) =>
+    which.some(({ id }) => edits[id] !== undefined && entries.get(id)?.isUnsaved);
+
   return {
     entries,
+    hasTyped,
     type,
     save,
     saving,

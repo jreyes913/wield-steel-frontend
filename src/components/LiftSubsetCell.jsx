@@ -9,8 +9,10 @@ import SubsetEntry from "./SubsetEntry.jsx";
 import SubsetValues from "./SubsetValues.jsx";
 import { useUnit } from "../coach.js";
 import { formatWeight } from "../formHelpers.js";
-import { withUnit } from "../units.js";
+import { offerUndo } from "../undo.js";
+import { confirmLosingTyped } from "../unsaved.js";
 import { useAction } from "../useAction.js";
+import { withUnit } from "../units.js";
 
 /**
  * Everything but subset is only needed when it is editable.
@@ -49,9 +51,10 @@ function LiftSubsetCell({
   }
 
   function handleDelete() {
-    if (!window.confirm(`Delete ${subset.exercise.name} from this set? This can't be undone.`)) return;
+    if (results.hasTyped([subset]) && !confirmLosingTyped()) return;
     run(async () => {
-      await deleteLiftSubset(subset.id);
+      const { undo_id } = await deleteLiftSubset(subset.id);
+      offerUndo(undo_id, `${subset.exercise.name} from set ${setPosition}`);
       await onChanged();
     });
   }

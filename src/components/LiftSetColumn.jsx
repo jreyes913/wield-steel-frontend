@@ -10,6 +10,7 @@ import SubsetForm from "./SubsetForm.jsx";
 import { nextPosition } from "../formHelpers.js";
 import { showCell } from "../showCell.js";
 import { PERFORMED_FIELDS } from "../subsetFields.js";
+import { UnsavedScope } from "../unsaved.js";
 
 /**
  * exercises, muscleGroups, onChanged and onError are only needed when it is editable.
@@ -49,6 +50,7 @@ function LiftSetColumn({
   const hasUnsaved = !readOnly && set.subsets.some((s) => results.entries.get(s.id).isUnsaved);
 
   return (
+    <UnsavedScope name={`set-${set.id}`}>
     <li className={isSelected ? "set set--selected" : "set"}>
       <SetLead
         set={set}
@@ -102,6 +104,7 @@ function LiftSetColumn({
         </ol>
       )}
     </li>
+    </UnsavedScope>
   );
 }
 

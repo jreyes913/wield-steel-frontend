@@ -6,7 +6,7 @@
 // - readOnly: the historical comparison column. Blocks can't be collapsed, and no
 //   checkboxes, buttons or inputs are rendered.
 
-import { createLiftSet, deleteLiftSet } from "../api.js";
+import { createLiftSet, deleteLiftSets } from "../api.js";
 import LiftSetColumn from "./LiftSetColumn.jsx";
 import NewLiftSet from "./NewLiftSet.jsx";
 import NewSetBlock from "./NewSetBlock.jsx";
@@ -19,6 +19,7 @@ import { RIR_HINT } from "../glossary.js";
 import { FIELDS } from "../sessionEntry.js";
 import { useSetActions } from "../setActions.js";
 import { useSetSelection } from "../setSelection.js";
+import { hasUnsavedIn } from "../unsaved.js";
 
 /**
  * results, exercises, muscleGroups, onChanged and onError are only needed when it is editable.
@@ -59,7 +60,9 @@ function LiftSetList({ lift, readOnly = false, results, exercises, muscleGroups,
         }
       });
     },
-    deleteSet: (set) => deleteLiftSet(set.id),
+    deleteSets: (setIds) => deleteLiftSets(lift.id, setIds),
+    losesTyping: (sets) =>
+      sets.some((set) => results.hasTyped(set.subsets) || hasUnsavedIn(`set-${set.id}`)),
     onChanged,
     onError,
   });

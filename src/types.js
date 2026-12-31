@@ -284,3 +284,10 @@
 export {};
 
 /** @typedef {"kg" | "lb" | null} WeightUnit  Null until the coach chooses. */
+
+/**
+ * What a delete answers. POST /undo/{undo_id} puts it back, for 24 hours.
+ * @typedef {object} Deleted
+ * @property {number | number[]} deleted
+ * @property {string} undo_id
+ */

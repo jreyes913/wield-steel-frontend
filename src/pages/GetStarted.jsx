@@ -66,8 +66,18 @@ function GetStarted() {
           <li>An athlete&apos;s page has their charts, past sessions and your private notes.</li>
           <li>On a session, <strong>Compare with a past session</strong> shows an earlier one of theirs beside it.</li>
           <li><strong>Progress report</strong> is the page to show or print for the athlete. It has no notes, flags or other athletes.</li>
-          <li><strong>Archive</strong> hides an athlete from the roster. <strong>Delete</strong> removes their data for good.</li>
+          <li><strong>Archive</strong> hides an athlete from the roster. <strong>Delete athlete</strong> removes their data for good.</li>
         </ol>
+      </section>
+
+      <section className="card">
+        <h4>Undo a delete</h4>
+        <p>
+          Deleting a set, exercise, session, note, program day, program or group shows
+          <strong> Undo</strong> at the bottom of the screen. It stays there until you use or
+          dismiss it, delete something else, reload or sign out. Deleting an athlete or your
+          account can&apos;t be undone.
+        </p>
       </section>
 
       <section className="card">

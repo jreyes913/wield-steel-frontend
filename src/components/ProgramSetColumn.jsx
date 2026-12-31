@@ -9,6 +9,7 @@ import SubsetForm from "./SubsetForm.jsx";
 import { nextPosition } from "../formHelpers.js";
 import { showCell } from "../showCell.js";
 import { TARGET_FIELDS } from "../subsetFields.js";
+import { UnsavedScope } from "../unsaved.js";
 
 /**
  * @param {object} props
@@ -42,6 +43,7 @@ function ProgramSetColumn({
   const showAddCell = isAddingExercise;
 
   return (
+    <UnsavedScope name={`set-${set.id}`}>
     <li className={isSelected ? "set set--selected" : "set"}>
       <SetLead
         set={set}
@@ -57,6 +59,7 @@ function ProgramSetColumn({
             <ProgramSubsetCell
               key={subset.id}
               subset={subset}
+              setPosition={set.position}
               exercises={exercises}
               muscleGroups={muscleGroups}
               onChanged={onChanged}
@@ -79,6 +82,7 @@ function ProgramSetColumn({
         </ol>
       )}
     </li>
+    </UnsavedScope>
   );
 }
 

@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { getAthletePrograms, applyProgramDay } from "../api.js";
 import ProgramDaySelect from "./ProgramDaySelect.jsx";
+import { useDataChange } from "../undo.js";
 import { useAction } from "../useAction.js";
 
 /**
@@ -17,6 +18,10 @@ function ApplyProgramForm({ lift, onApplied, onError }) {
   const [dayId, setDayId] = useState("");
   const { busy, run } = useAction(onError);
 
+  // Counts restores, which can bring back a program or a day.
+  const [restores, setRestores] = useState(0);
+  useDataChange(() => setRestores((n) => n + 1));
+
   useEffect(() => {
     async function loadPrograms() {
       try {
@@ -26,7 +31,7 @@ function ApplyProgramForm({ lift, onApplied, onError }) {
       }
     }
     loadPrograms();
-  }, [lift.athlete_id, onError]);
+  }, [lift.athlete_id, onError, restores]);
 
   function handleSubmit(event) {
     event.preventDefault();

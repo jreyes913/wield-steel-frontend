@@ -7,6 +7,7 @@ import ExerciseSelect from "./ExerciseSelect.jsx";
 import { METRIC_HELP } from "../glossary.js";
 import { useUnit } from "../coach.js";
 import { formatDate } from "../formHelpers.js";
+import { useDataChange } from "../undo.js";
 import { withUnit } from "../units.js";
 import "../chartSetup.js";
 
@@ -34,6 +35,8 @@ const METRIC_LABELS = {
  */
 function StrengthChart({ athleteId, exercises, muscleGroups, mainExerciseId }) {
   const unit = useUnit();
+  const [changes, setChanges] = useState(0);
+  useDataChange(() => setChanges((n) => n + 1), ["deleted", "restored"]);
   const [selectedExerciseId, setSelectedExerciseId] = useState(String(mainExerciseId ?? ""));
   const [selectedMetric, setSelectedMetric] = useState("daily_1rm");
   const [startDate, setStartDate] = useState("");
@@ -61,7 +64,7 @@ function StrengthChart({ athleteId, exercises, muscleGroups, mainExerciseId }) {
       setLoading(false);
     }
     loadStrength();
-  }, [athleteId, selectedExerciseId, startDate, endDate]);
+  }, [athleteId, selectedExerciseId, startDate, endDate, changes]);
 
   // Works out which points to plot for the chosen metric.
   // daily_1rm is the only metric that is one value per day, so it comes from `days`.

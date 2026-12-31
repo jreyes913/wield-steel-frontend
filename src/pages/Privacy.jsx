@@ -58,6 +58,11 @@ function Privacy() {
         coach&apos;s sign-in. Database backups may keep copies for a limited time after deletion
         [retention period to be confirmed].
       </p>
+      <p>
+        When a coach deletes a session, set, note, program or group, a copy is kept so that it
+        can be restored. It can be restored for 24 hours, and is erased the next time the coach
+        deletes something after that. Deleting an athlete or an account erases these copies too.
+      </p>
 
       <h2>Contact</h2>
       <p>Questions about data: [support email address to be decided].</p>

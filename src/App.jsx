@@ -11,6 +11,7 @@ import { Authenticator } from "@aws-amplify/ui-react";
 import CoachGate from "./components/CoachGate.jsx";
 import NavBar from "./components/NavBar.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
+import UndoBar from "./components/UndoBar.jsx";
 import Athletes from "./pages/Athletes.jsx";
 import Privacy from "./pages/Privacy.jsx";
 import Terms from "./pages/Terms.jsx";
@@ -89,6 +90,7 @@ function Pages({ signOut }) {
         </Suspense>
       </main>
       {!isReport && <SiteFooter />}
+      <UndoBar hidden={isReport} />
     </>
   );
 }

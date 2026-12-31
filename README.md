@@ -59,6 +59,7 @@ src/
                       planned against performed.
   useResults.js       The state of a session being logged: typed values, Save set, Save all.
   unsaved.js          The warning before unsaved entries are lost. Any form: useUnsaved(changed).
+  undo.js             The offer to undo the last delete, and telling the screen to load again.
   useAction.js        Runs one change at a time, so a double click can't add something twice.
   usePageTitle.js     The browser tab's title.
   athleteStats.js     The roster numbers and flags, put into words.
@@ -98,7 +99,7 @@ src/
                LiftDatePicker, HistoricalLiftPanel, SessionForm
     Programs:  ProgramDayCard, ProgramSetColumn, ProgramSubsetCell, NewProgramSet,
                ProgramForm
-    Shared:    UnitHint, SetBlock, SetLead, SetActionsToolbar, SetsSummary, SubsetValues, SubsetForm,
+    Shared:    UndoBar, UnitHint, SetBlock, SetLead, SetActionsToolbar, SetsSummary, SubsetValues, SubsetForm,
                NewSetBlock, ExerciseSelect, SavedNote, PageError, LoadError
     Charts:    BodyWeightChart, StrengthChart, DailyMaxChart
   styles/
@@ -106,6 +107,8 @@ src/
     tokens.css        The brand guide's dark palette, spacing, fonts and type scale (the only
                       place the brand is set). Dark only, with no rounded corners.
     athletes.css      Roster, athlete page, groups, notes.
+    picker.css        The exercise picker.
+    undo.css          The undo bar and the room made for it.
     logging.css       Entry boxes, unsaved marking, save bar, planned against performed, report.
     print.css         Prints the progress report black on white.
     ...               One file per part of the app; each says what it covers at the top.
@@ -119,6 +122,17 @@ with its targets (and the last weight used when there is no target weight). Pref
 values are drawn dashed and marked "Not saved" until **Save set** or **Save all** sends them to
 `PUT /lifts/{id}/results`. Leaving with entries that aren't saved asks first. Enter moves to the
 next box. Emptying a set's reps and saving marks it skipped.
+
+## Undo
+
+Deleting a set, exercise, session, note, program day, program or group asks no questions: the
+delete answers with an `undo_id`, and a bar at the bottom offers Undo (`undo.js`,
+`components/UndoBar.jsx`) until it is used, dismissed, replaced by another delete, or the coach
+reloads or signs out. The backend keeps the copy for 24 hours. Anything that would lose typed
+entries, which can't be restored, still asks first: give a new form's container an
+`<UnsavedScope>` if a delete can remove it. Deleting an athlete or an account is permanent.
+
+A component that shows data which a restore can change calls `useDataChange(reload)`.
 
 ## Coaches only
 

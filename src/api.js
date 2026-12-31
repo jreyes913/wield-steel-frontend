@@ -31,6 +31,7 @@ import { errorMessage, OFFLINE, SIGNED_OUT } from "./errorMessages.js";
  * @typedef {import("./types.js").AthleteProgram} AthleteProgram
  * @typedef {import("./types.js").Note} Note
  * @typedef {import("./types.js").CoachGroup} CoachGroup
+ * @typedef {import("./types.js").Deleted} Deleted
  * @typedef {import("./types.js").SubsetResult} SubsetResult
  * @typedef {import("./types.js").BodyWeightPoint} BodyWeightPoint
  * @typedef {import("./types.js").StrengthProgress} StrengthProgress
@@ -206,7 +207,7 @@ export const getLift = (liftId) => request("GET", `/lifts/${liftId}`);
  */
 export const updateLift = (liftId, fields) => request("PUT", `/lifts/${liftId}`, fields);
 
-/** @param {Id} liftId */
+/** @param {Id} liftId @returns {Promise<Deleted>} */
 export const deleteLift = (liftId) => request("DELETE", `/lifts/${liftId}`);
 
 /**
@@ -234,8 +235,14 @@ export const applyProgramDay = (liftId, programDayId) =>
  */
 export const saveResults = (liftId, subsets) => request("PUT", `/lifts/${liftId}/results`, { subsets });
 
-/** @param {Id} setId */
-export const deleteLiftSet = (setId) => request("DELETE", `/sets/${setId}`);
+/**
+ * Deletes several of a lift's sets, all or none.
+ * @param {Id} liftId
+ * @param {number[]} setIds
+ * @returns {Promise<Deleted>}
+ */
+export const deleteLiftSets = (liftId, setIds) =>
+  request("POST", `/lifts/${liftId}/sets/delete`, { set_ids: setIds });
 
 /**
  * @param {Id} setId
@@ -253,7 +260,7 @@ export const createLiftSubset = (setId, fields) =>
 export const updateLiftSubset = (subsetId, fields) =>
   request("PUT", `/subsets/${subsetId}`, fields);
 
-/** @param {Id} subsetId */
+/** @param {Id} subsetId @returns {Promise<Deleted>} */
 export const deleteLiftSubset = (subsetId) => request("DELETE", `/subsets/${subsetId}`);
 
 // ---------- Progress ----------
@@ -317,7 +324,7 @@ export const setProgramAthletes = (programId, athleteIds) =>
  */
 export const getAthletePrograms = (athleteId) => request("GET", `/athletes/${athleteId}/programs`);
 
-/** @param {Id} programId */
+/** @param {Id} programId @returns {Promise<Deleted>} */
 export const deleteProgram = (programId) => request("DELETE", `/programs/${programId}`);
 
 /**
@@ -336,7 +343,7 @@ export const createProgramDay = (programId, name) =>
 export const updateProgramDay = (dayId, name) =>
   request("PUT", `/program-days/${dayId}`, { name });
 
-/** @param {Id} dayId */
+/** @param {Id} dayId @returns {Promise<Deleted>} */
 export const deleteProgramDay = (dayId) => request("DELETE", `/program-days/${dayId}`);
 
 /**
@@ -348,8 +355,14 @@ export const deleteProgramDay = (dayId) => request("DELETE", `/program-days/${da
 export const createProgramSet = (dayId, fields) =>
   request("POST", `/program-days/${dayId}/sets`, fields);
 
-/** @param {Id} setId */
-export const deleteProgramSet = (setId) => request("DELETE", `/program-sets/${setId}`);
+/**
+ * Deletes several of a program day's sets, all or none.
+ * @param {Id} dayId
+ * @param {number[]} setIds
+ * @returns {Promise<Deleted>}
+ */
+export const deleteProgramSets = (dayId, setIds) =>
+  request("POST", `/program-days/${dayId}/sets/delete`, { set_ids: setIds });
 
 /**
  * @param {Id} setId
@@ -367,7 +380,7 @@ export const createProgramSubset = (setId, fields) =>
 export const updateProgramSubset = (subsetId, fields) =>
   request("PUT", `/program-subsets/${subsetId}`, fields);
 
-/** @param {Id} subsetId */
+/** @param {Id} subsetId @returns {Promise<Deleted>} */
 export const deleteProgramSubset = (subsetId) =>
   request("DELETE", `/program-subsets/${subsetId}`);
 
@@ -386,7 +399,7 @@ export const createNote = (athleteId, fields) => request("POST", `/athletes/${at
 /** @param {Id} noteId @param {string} body @returns {Promise<Note>} */
 export const updateNote = (noteId, body) => request("PUT", `/notes/${noteId}`, { body });
 
-/** @param {Id} noteId */
+/** @param {Id} noteId @returns {Promise<Deleted>} */
 export const deleteNote = (noteId) => request("DELETE", `/notes/${noteId}`);
 
 // ---------- Groups ----------
@@ -405,5 +418,10 @@ export const createGroup = (name) => request("POST", "/coach-groups", { name });
  */
 export const updateGroup = (groupId, fields) => request("PUT", `/coach-groups/${groupId}`, fields);
 
-/** @param {Id} groupId  Deletes the group; its athletes stay. */
+/** @param {Id} groupId  Deletes the group; its athletes stay. @returns {Promise<Deleted>} */
 export const deleteGroup = (groupId) => request("DELETE", `/coach-groups/${groupId}`);
+
+// ---------- Undo ----------
+
+/** @param {string} undoId  Puts back what a delete removed. */
+export const undoDelete = (undoId) => request("POST", `/undo/${undoId}`);

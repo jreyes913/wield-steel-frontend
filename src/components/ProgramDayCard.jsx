@@ -4,7 +4,7 @@
 // last box adds a new set. Blocks start at A on every day.
 
 import { useState } from "react";
-import { updateProgramDay, deleteProgramDay, createProgramSet, deleteProgramSet } from "../api.js";
+import { updateProgramDay, deleteProgramDay, createProgramSet, deleteProgramSets } from "../api.js";
 import NewProgramSet from "./NewProgramSet.jsx";
 import NewSetBlock from "./NewSetBlock.jsx";
 import ProgramSetColumn from "./ProgramSetColumn.jsx";
@@ -15,7 +15,8 @@ import { groupSetsIntoBlocks } from "../blocks.js";
 import { nextPosition } from "../formHelpers.js";
 import { useSetActions } from "../setActions.js";
 import { useSetSelection } from "../setSelection.js";
-import { useUnsaved } from "../unsaved.js";
+import { offerUndo } from "../undo.js";
+import { confirmLosingTyped, hasUnsavedIn, UnsavedScope, useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
 
 /**
@@ -49,7 +50,8 @@ function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
           percent_1rm: subset.percent_1rm,
         })),
       }),
-    deleteSet: (set) => deleteProgramSet(set.id),
+    deleteSets: (setIds) => deleteProgramSets(day.id, setIds),
+    losesTyping: (sets) => sets.some((set) => hasUnsavedIn(`set-${set.id}`)),
     onChanged,
     onError,
   });
@@ -65,16 +67,16 @@ function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
   }
 
   function handleDeleteDay() {
-    if (!window.confirm(`Delete the day "${day.name}" and its sets? This can't be undone. Sessions already logged from it stay.`)) {
-      return;
-    }
+    if ((isRenamed || hasUnsavedIn(`day-${day.id}`)) && !confirmLosingTyped()) return;
     dayAction.run(async () => {
-      await deleteProgramDay(day.id);
+      const { undo_id } = await deleteProgramDay(day.id);
+      offerUndo(undo_id, `the day “${day.name}”`);
       await onChanged();
     });
   }
 
   return (
+    <UnsavedScope name={`day-${day.id}`}>
     <div className="card">
       <form onSubmit={handleRename} className="inline-form">
         <input
@@ -139,6 +141,7 @@ function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
         />
       </NewSetBlock>
     </div>
+    </UnsavedScope>
   );
 }
 

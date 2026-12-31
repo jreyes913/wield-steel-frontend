@@ -5,6 +5,7 @@ import { Line } from "react-chartjs-2";
 import { getBodyWeightProgress } from "../api.js";
 import { useUnit } from "../coach.js";
 import { formatDate } from "../formHelpers.js";
+import { useDataChange } from "../undo.js";
 import { withUnit } from "../units.js";
 import "../chartSetup.js";
 
@@ -13,6 +14,9 @@ import "../chartSetup.js";
 /** @param {{ athleteId: number }} props */
 function BodyWeightChart({ athleteId }) {
   const unit = useUnit();
+  // Counts deletes and restores, which can add or remove points.
+  const [changes, setChanges] = useState(0);
+  useDataChange(() => setChanges((n) => n + 1), ["deleted", "restored"]);
   const [points, setPoints] = useState(/** @type {BodyWeightPoint[]} */ ([]));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -28,7 +32,7 @@ function BodyWeightChart({ athleteId }) {
       setLoading(false);
     }
     loadPoints();
-  }, [athleteId]);
+  }, [athleteId, changes]);
 
   const chartData = {
     labels: points.map((point) => formatDate(point.date)),

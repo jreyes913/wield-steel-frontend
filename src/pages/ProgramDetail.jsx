@@ -15,6 +15,7 @@ import PageError from "../components/PageError.jsx";
 import ProgramForm from "../components/ProgramForm.jsx";
 import UnitHint from "../components/UnitHint.jsx";
 import { RIR_HINT, TARGET_HINT } from "../glossary.js";
+import { useDataChange } from "../undo.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
 import { useExercises } from "../useExercises.js";
@@ -58,6 +59,7 @@ function ProgramPage({ id }) {
   useEffect(() => {
     loadProgram();
   }, [loadProgram]);
+  useDataChange(loadProgram);
 
   async function handleSaveProgram(fields) {
     await updateProgram(id, fields);

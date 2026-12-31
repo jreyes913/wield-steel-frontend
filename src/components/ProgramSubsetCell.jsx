@@ -9,11 +9,13 @@ import { targetValues } from "../programFields.js";
 import { showCell } from "../showCell.js";
 import { TARGET_FIELDS } from "../subsetFields.js";
 import { useUnit } from "../coach.js";
+import { offerUndo } from "../undo.js";
 import { useAction } from "../useAction.js";
 
 /**
  * @param {object} props
  * @param {import("../types.js").ProgramSubset} props.subset
+ * @param {number} props.setPosition
  * @param {import("../types.js").Exercise[]} [props.exercises]
  * @param {import("../types.js").MuscleGroup[]} [props.muscleGroups]
  * @param {import("../types.js").OnChanged} [props.onChanged]  Reloads the program.
@@ -21,6 +23,7 @@ import { useAction } from "../useAction.js";
  */
 function ProgramSubsetCell({
   subset,
+  setPosition,
   exercises,
   muscleGroups,
   onChanged,
@@ -37,9 +40,9 @@ function ProgramSubsetCell({
   }
 
   function handleDelete() {
-    if (!window.confirm(`Delete ${subset.exercise.name} from this set? This can't be undone.`)) return;
     run(async () => {
-      await deleteProgramSubset(subset.id);
+      const { undo_id } = await deleteProgramSubset(subset.id);
+      offerUndo(undo_id, `${subset.exercise.name} from set ${setPosition}`);
       await onChanged();
     });
   }

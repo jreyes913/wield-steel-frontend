@@ -3,6 +3,8 @@
 // calls they make and which fields a copied set carries, so the page passes those in.
 
 import { nextPosition } from "./formHelpers.js";
+import { offerUndo } from "./undo.js";
+import { confirmLosingTyped } from "./unsaved.js";
 import { useAction } from "./useAction.js";
 
 /**
@@ -12,12 +14,15 @@ import { useAction } from "./useAction.js";
  * @param {import("./setSelection.js").SetSelection<S>} options.selection
  * @param {(set: S, position: number) => Promise<unknown>} options.copySet
  *   Creates a copy of one set (with its subsets) at the given position.
- * @param {(set: S) => Promise<unknown>} options.deleteSet  Deletes one set.
+ * @param {(setIds: number[]) => Promise<import("./types.js").Deleted>} options.deleteSets
+ *   Deletes these sets in one request.
+ * @param {(sets: S[]) => boolean} options.losesTyping  Whether deleting these would lose
+ *   typed entries that aren't saved.
  * @param {import("./types.js").OnChanged} options.onChanged
  * @param {import("./types.js").OnError} options.onError
  * @returns {{ handleCopySets: () => Promise<void>, handleDeleteSets: () => Promise<void>, busy: boolean }}
  */
-export function useSetActions({ sets, selection, copySet, deleteSet, onChanged, onError }) {
+export function useSetActions({ sets, selection, copySet, deleteSets, losesTyping, onChanged, onError }) {
   const { busy, run } = useAction(onError);
 
   // Reloads even after an error, so whatever was done before it still shows. The reload
@@ -44,18 +49,11 @@ export function useSetActions({ sets, selection, copySet, deleteSet, onChanged, 
   }
 
   async function handleDeleteSets() {
-    const count = selection.selectedSets.length;
-    if (!window.confirm(
-      count === 1
-        ? "Delete this set and everything in it? This can't be undone."
-        : `Delete these ${count} sets and everything in them? This can't be undone.`
-    )) {
-      return;
-    }
+    const chosen = selection.selectedSets;
+    if (losesTyping(chosen) && !confirmLosingTyped()) return;
     await run(() => reloadAfter(async () => {
-      for (const set of selection.selectedSets) {
-        await deleteSet(set);
-      }
+      const { undo_id } = await deleteSets(chosen.map((set) => set.id));
+      offerUndo(undo_id, chosen.length === 1 ? `set ${chosen[0].position}` : `${chosen.length} sets`);
     }));
   }
 

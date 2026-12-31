@@ -4,7 +4,8 @@ import { useState } from "react";
 import { createGroup, deleteGroup, updateGroup } from "../api.js";
 import AthletePicker from "./AthletePicker.jsx";
 import SavedNote from "./SavedNote.jsx";
-import { useUnsaved } from "../unsaved.js";
+import { offerUndo } from "../undo.js";
+import { confirmLosingTyped, useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
 
 /** @typedef {import("../types.js").CoachGroup} CoachGroup */
@@ -38,9 +39,12 @@ function GroupEditor({ group, athletes, busy, change }) {
   }
 
   function handleDelete() {
-    if (window.confirm(`Delete the group "${group.name}"? Its athletes stay.`)) {
-      change(() => deleteGroup(group.id));
-    }
+    if (changed && !confirmLosingTyped()) return;
+    // Its athletes stay.
+    change(async () => {
+      const { undo_id } = await deleteGroup(group.id);
+      offerUndo(undo_id, `the group “${group.name}”`);
+    });
   }
 
   return (

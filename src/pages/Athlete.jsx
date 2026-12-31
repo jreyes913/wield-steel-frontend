@@ -24,6 +24,7 @@ import StrengthChart from "../components/StrengthChart.jsx";
 import { flagReasons } from "../athleteStats.js";
 import { useUnit } from "../coach.js";
 import { downloadJson, formatDate, formatWeight, todayAsDateString } from "../formHelpers.js";
+import { dismissUndo, offerUndo, useDataChange } from "../undo.js";
 import { clearUnsaved, confirmLeave } from "../unsaved.js";
 import { amount, heightUnit, withUnit } from "../units.js";
 import { useAction } from "../useAction.js";
@@ -78,6 +79,7 @@ function AthletePage({ id }) {
   useEffect(() => {
     load();
   }, [load]);
+  useDataChange(load);
 
   async function handleEdit(fields) {
     await updateAthlete(id, fields);
@@ -104,9 +106,9 @@ function AthletePage({ id }) {
   }
 
   function handleDeleteLift(lift) {
-    if (!window.confirm(`Delete ${athlete.name}'s session on ${formatDate(lift.date)} and all of its sets? This can't be undone.`)) return;
     run(async () => {
-      await deleteLift(lift.id);
+      const { undo_id } = await deleteLift(lift.id);
+      offerUndo(undo_id, `${athlete.name}'s session on ${formatDate(lift.date)}`);
       await load();
     });
   }
@@ -118,6 +120,8 @@ function AthletePage({ id }) {
     setDeleting(true);
     try {
       await deleteAthlete(id, confirmName.trim());
+      // Anything of theirs that could have been restored has been erased with them.
+      dismissUndo();
       clearUnsaved();
       navigate("/");
     } catch (err) {

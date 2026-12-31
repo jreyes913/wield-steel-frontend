@@ -17,7 +17,8 @@ import { formatDate } from "../formHelpers.js";
 import { useExercises } from "../useExercises.js";
 import { usePageTitle } from "../usePageTitle.js";
 import { useResults } from "../useResults.js";
-import { clearUnsaved, useUnsaved } from "../unsaved.js";
+import { offerUndo, useDataChange } from "../undo.js";
+import { clearUnsaved, confirmLosingTyped, hasUnsavedBesides, useUnsaved } from "../unsaved.js";
 
 /** @typedef {import("../types.js").Lift} Lift */
 
@@ -44,7 +45,7 @@ function Session({ athleteId, liftId }) {
   const latestComparisonRequest = useRef(0);
 
   const results = useResults(lift, setLift, setError);
-  useUnsaved(results.needsSaving);
+  const resultsForm = useUnsaved(results.needsSaving);
   usePageTitle(lift ? `${lift.athlete.name}, ${formatDate(lift.date)}` : undefined);
 
   const show = useCallback((loaded) => {
@@ -70,14 +71,15 @@ function Session({ athleteId, liftId }) {
   useEffect(() => {
     loadLift();
   }, [loadLift]);
+  useDataChange(loadLift);
 
   async function handleDeleteLift() {
     // The backend deletes all the lift's sets and subsets too.
-    if (!window.confirm(`Delete ${lift.athlete.name}'s session on ${formatDate(lift.date)} and all of its sets? This can't be undone.`)) {
-      return;
-    }
+    // A typed set, note or date would go with the page.
+    if ((results.hasTyped() || hasUnsavedBesides(resultsForm)) && !confirmLosingTyped()) return;
     try {
-      await deleteLift(liftId);
+      const { undo_id } = await deleteLift(liftId);
+      offerUndo(undo_id, `${lift.athlete.name}'s session on ${formatDate(lift.date)}`);
       clearUnsaved();
       navigate(`/athletes/${athleteId}`);
     } catch (err) {

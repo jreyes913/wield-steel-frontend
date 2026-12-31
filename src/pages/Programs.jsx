@@ -7,6 +7,7 @@ import LoadError from "../components/LoadError.jsx";
 import PageError from "../components/PageError.jsx";
 import ProgramForm from "../components/ProgramForm.jsx";
 import { formatDate } from "../formHelpers.js";
+import { offerUndo, useDataChange } from "../undo.js";
 import { clearUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
 import { usePageTitle } from "../usePageTitle.js";
@@ -36,6 +37,7 @@ function Programs() {
   useEffect(() => {
     loadPrograms();
   }, []);
+  useDataChange(loadPrograms);
 
   // Goes straight to the new program, where its days are added.
   async function handleCreate(fields) {
@@ -45,12 +47,10 @@ function Programs() {
   }
 
   function handleDelete(program) {
-    // The backend deletes the program's days, sets and subsets too.
-    if (!window.confirm(`Delete "${program.name}" with all its days and sets? This can't be undone. Sessions already logged from it stay.`)) {
-      return;
-    }
+    // The backend deletes the program's days, sets and subsets too. Logged sessions stay.
     run(async () => {
-      await deleteProgram(program.id);
+      const { undo_id } = await deleteProgram(program.id);
+      offerUndo(undo_id, `the program “${program.name}”`);
       await loadPrograms();
     });
   }

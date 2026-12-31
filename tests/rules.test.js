@@ -6,6 +6,7 @@ import { searchExercises } from "../src/exerciseSearch.js";
 import { formatDate, parseEntry } from "../src/formHelpers.js";
 import { entryFor, parseValues } from "../src/sessionEntry.js";
 import { PERFORMED_FIELDS, readSubset, TARGET_FIELDS } from "../src/subsetFields.js";
+import { currentOffer, dismissUndo, offerUndo, undoLast } from "../src/undo.js";
 import { amount, heightUnit, withUnit } from "../src/units.js";
 import { describeSet } from "../src/sessionEntry.js";
 
@@ -99,4 +100,30 @@ test("a unit only labels numbers, and none is shown until one is chosen", () => 
   assert.equal(describeSet({ reps: 5, rir: 2, weight: 225 }, "lb"), "5 × 225 lb, RIR 2");
   assert.equal(describeSet({ reps: 5, rir: null, weight: null }, "kg"), "5 × –");
   assert.equal(parseEntry("80,5", false), 80.5);
+});
+
+test("undo: a failure keeps the offer, success says restored, a new delete replaces it", async () => {
+  offerUndo("a", "3 sets");
+  const asked = [];
+  await undoLast(async () => {
+    throw Object.assign(new Error("Offline."), { status: undefined });
+  });
+  assert.equal(currentOffer().status, "offered");
+  assert.equal(currentOffer().error, "Couldn't restore: Offline.");
+  await undoLast(async (id) => asked.push(id));
+  assert.deepEqual(asked, ["a"]);
+  assert.equal(currentOffer().status, "restored");
+  await undoLast(async (id) => asked.push(id));
+  assert.equal(asked.length, 1);
+
+  offerUndo("b", "a note");
+  let finish;
+  const restoring = undoLast(() => new Promise((resolve) => { finish = resolve; }));
+  assert.equal(currentOffer().status, "restoring");
+  offerUndo("c", "set 1");
+  finish();
+  await restoring;
+  assert.deepEqual([currentOffer().id, currentOffer().status], ["c", "offered"]);
+  dismissUndo();
+  assert.equal(currentOffer(), null);
 });

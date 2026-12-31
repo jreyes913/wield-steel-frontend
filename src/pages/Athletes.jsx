@@ -9,6 +9,7 @@ import GroupFilter from "../components/GroupFilter.jsx";
 import ManageGroups from "../components/ManageGroups.jsx";
 import { flagReasons, formatChange } from "../athleteStats.js";
 import { formatDate, todayAsDateString } from "../formHelpers.js";
+import { useDataChange } from "../undo.js";
 import { clearUnsaved, confirmLeave } from "../unsaved.js";
 import { usePageTitle } from "../usePageTitle.js";
 
@@ -79,6 +80,7 @@ function Athletes() {
   useEffect(() => {
     load();
   }, []);
+  useDataChange(load);
 
   async function loadGroups() {
     setGroups(await getGroups());

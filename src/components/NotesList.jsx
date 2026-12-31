@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { createNote, deleteNote, getNotes, updateNote } from "../api.js";
 import { formatDate, shortDate } from "../formHelpers.js";
+import { offerUndo, useDataChange } from "../undo.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
 
@@ -38,6 +39,8 @@ function NotesList({ athleteId, liftId }) {
   useEffect(() => {
     loadNotes();
   }, [loadNotes]);
+  // Deleting a session takes the link off its notes, and restoring it puts it back.
+  useDataChange(loadNotes, ["deleted", "restored"]);
 
   // Runs one change, then reloads. Returns whether it worked.
   const change = (action) =>
@@ -57,7 +60,10 @@ function NotesList({ athleteId, liftId }) {
   }
 
   function handleDelete(note) {
-    if (window.confirm("Delete this note? This can't be undone.")) change(() => deleteNote(note.id));
+    change(async () => {
+      const { undo_id } = await deleteNote(note.id);
+      offerUndo(undo_id, "a note");
+    });
   }
 
   return (
