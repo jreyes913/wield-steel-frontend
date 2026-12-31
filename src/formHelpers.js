@@ -96,7 +96,8 @@ export function downloadJson(data, filename) {
   link.href = url;
   link.download = filename;
   link.click();
-  URL.revokeObjectURL(url);
+  // Some browsers start the download after click() returns, and this file can be large.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** The bytes of a base64 string. @param {string} data */

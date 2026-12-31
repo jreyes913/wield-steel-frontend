@@ -53,6 +53,7 @@ src/
   App.jsx             Login wall, coach check, navigation bar and routes. Every page except
                       Athletes is loaded the first time it is opened (see "Bundle size").
   api.js              Every backend call, built on one shared request() helper.
+  accountData.js      "Download all data": fetched in pieces and joined into one file, all or nothing.
   errorMessages.js    Rewords failed requests for the coach. Every error passes through it.
   types.js            JSDoc types for the backend's data.
   sessionEntry.js     The rules for logging: what each box starts with, what counts as unsaved,

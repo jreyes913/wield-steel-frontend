@@ -28,6 +28,7 @@ function Profile() {
   const [downloadError, setDownloadError] = useState("");
   const [saved, setSaved] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [progress, setProgress] = useState("");
   const saving = useAction(setSaveError);
   const downloading = useAction(setDownloadError);
   const [confirmText, setConfirmText] = useState("");
@@ -58,8 +59,14 @@ function Profile() {
 
   async function handleDownload() {
     setDownloaded(false);
-    setDownloaded(await downloading.run(async () => downloadJson(await exportMyData(), "wield-steel-data.json")));
+    setProgress("");
+    setDownloaded(await downloading.run(async () => {
+      const data = await exportMyData(({ done, total, what }) => setProgress(`${done} of ${total} ${what}`));
+      downloadJson(data, "wield-steel-data.json");
+    }));
   }
+
+  const preparing = progress ? `Preparing… ${progress}` : "Preparing…";
 
   // Deletes the account, then signs out here. The sign-in is already gone on the server,
   // so a sign-out error doesn't matter. Nothing calls the API after this.
@@ -117,7 +124,14 @@ function Profile() {
         </div>
       </form>
 
-      {coach.weight_unit && <WeightUnit onDownload={handleDownload} />}
+      {coach.weight_unit && (
+        <WeightUnit
+          onDownload={handleDownload}
+          preparing={downloading.busy ? preparing : ""}
+          downloaded={downloaded}
+          downloadError={downloadError}
+        />
+      )}
 
       <h2>Your data</h2>
       <p>
@@ -127,7 +141,7 @@ function Profile() {
       {downloadError && <p className="field-error" role="alert">{downloadError}</p>}
       <div className="button-row">
         <button type="button" disabled={downloading.busy} onClick={handleDownload}>
-          {downloading.busy ? "Preparing…" : "Download all data"}
+          {downloading.busy ? preparing : "Download all data"}
         </button>
         <SavedNote show={downloaded}>Downloaded</SavedNote>
       </div>

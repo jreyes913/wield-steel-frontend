@@ -6,6 +6,7 @@
 // and a sign-in that isn't a coach gets 403.
 
 import { fetchAuthSession } from "aws-amplify/auth";
+import { collectAccount } from "./accountData.js";
 import { errorMessage, OFFLINE, SIGNED_OUT } from "./errorMessages.js";
 
 /**
@@ -142,8 +143,23 @@ export async function changeWeightUnit(change) {
   }
 }
 
-/** Everything the coach holds, as the backend's JSON. @returns {Promise<object>} */
-export const exportMyData = () => request("GET", "/me/export");
+/**
+ * Everything the coach holds, shaped as the backend's GET /me/export but fetched in pieces.
+ * @param {Parameters<typeof collectAccount>[1]} [onProgress]
+ * @returns {Promise<object>}
+ */
+export const exportMyData = (onProgress) =>
+  collectAccount(
+    {
+      me: getMe,
+      athletes: () => getAthletes(),
+      athlete: (id) => exportAthlete(id),
+      programs: () => getPrograms(),
+      program: (id) => getProgram(id),
+      groups: () => getGroups(),
+    },
+    onProgress
+  );
 
 /**
  * Deletes every athlete and program, then the coach and their sign-in.

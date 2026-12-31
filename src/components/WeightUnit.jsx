@@ -7,8 +7,14 @@ import { changeWeightUnit, getMe, getUnitCounts } from "../api.js";
 import { useCoach } from "../coach.js";
 import { useAction } from "../useAction.js";
 
-/** @param {{ onDownload: () => void }} props */
-function WeightUnit({ onDownload }) {
+/**
+ * @param {object} props
+ * @param {() => void} props.onDownload
+ * @param {string} props.preparing  The progress of a download under way, or "".
+ * @param {boolean} props.downloaded
+ * @param {string} props.downloadError
+ */
+function WeightUnit({ onDownload, preparing, downloaded, downloadError }) {
   const { coach, setCoach } = useCoach();
   const have = coach.weight_unit;
   const to = have === "kg" ? "lb" : "kg";
@@ -67,7 +73,13 @@ function WeightUnit({ onDownload }) {
                 {counts.heights} heights. Weights typed into notes or names stay as written, and so do
                 files you have already downloaded. You won&apos;t be able to undo earlier deletes.
               </p>
-              <p><button type="button" onClick={onDownload}>Download all data first</button></p>
+              <div className="button-row">
+                <button type="button" disabled={preparing !== ""} onClick={onDownload}>
+                  {preparing || "Download all data first"}
+                </button>
+                <SavedNote show={downloaded}>Downloaded</SavedNote>
+              </div>
+              {downloadError && <p className="field-error" role="alert">{downloadError}</p>}
             </>
           ) : (
             <label>
@@ -76,7 +88,7 @@ function WeightUnit({ onDownload }) {
             </label>
           )}
           <div className="button-row">
-            <button type="submit" className="primary" disabled={busy || (!convert && confirmText.trim() !== to)}>
+            <button type="submit" className="primary" disabled={busy || preparing !== "" || (!convert && confirmText.trim() !== to)}>
               {busy ? "Working…" : convert ? `Convert to ${to}` : `Label as ${to}`}
             </button>
             <button type="button" disabled={busy} onClick={() => setCounts(null)}>Cancel</button>
