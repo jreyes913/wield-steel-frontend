@@ -70,6 +70,7 @@ src/
   setActions.js       useSetActions: what Copy and Delete do to the ticked sets.
   showCell.js         Scrolls a set's cell into view when it turns into inputs.
   blocks.js           Groups a day's sets into Blocks A, B, C… by their exercises (display only).
+  exerciseSearch.js   The exercise picker's search.
   chartSetup.js       Registers the Chart.js pieces the charts use, with the dark theme colours.
   glossary.js         Plain-language explanations of lifting terms, roster numbers and metrics.
   exerciseInfo.js     Difficulty and Complexity helpers.
@@ -136,7 +137,7 @@ scale in `base.css`. Fonts (Poppins, Parkinsans, Noto Serif Kannada) load from G
 Exercises can have a **Difficulty** (1–5, how taxing to train hard) and a **Complexity**
 (Low, Moderate or High, how much technique). Both come from the backend's `GET /exercises`
 and are entered directly in the database; the app only displays them. Many exercises have
-neither yet, so everything treats them as optional. Dropdowns show them (`Name · 4/5 · High`),
+neither yet, so everything treats them as optional. The exercise picker shows them (`Difficulty 4 of 5 · High complexity`),
 `/exercises` lists them, and each lift and program day summarises them. The summary says how
 many exercises it could not rate. The wording lives in `glossary.js`, the maths in
 `exerciseInfo.js`.

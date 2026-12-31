@@ -89,8 +89,8 @@ function GetStarted() {
       <section className="card">
         <h4>Exercise ratings</h4>
         <p>
-          Each exercise can have a Difficulty and a Complexity, shown in every exercise
-          dropdown and listed on the <Link to="/exercises">Exercises</Link> page. Sessions and
+          Each exercise can have a Difficulty and a Complexity, shown when you choose an
+          exercise (search by its name or muscle) and listed on the <Link to="/exercises">Exercises</Link> page. Sessions and
           program days summarise them.
         </p>
         <dl className="glossary">

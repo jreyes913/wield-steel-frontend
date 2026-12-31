@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { errorMessage } from "../src/errorMessages.js";
+import { describeRatings } from "../src/exerciseInfo.js";
+import { searchExercises } from "../src/exerciseSearch.js";
 import { formatDate, parseEntry } from "../src/formHelpers.js";
 import { entryFor, parseValues } from "../src/sessionEntry.js";
 import { PERFORMED_FIELDS, readSubset, TARGET_FIELDS } from "../src/subsetFields.js";
@@ -59,4 +61,27 @@ test("a planned set starts with its targets, marked unsaved", () => {
   assert.deepEqual(entry.values, { reps: "5", rir: "2", weight: "90" });
   assert.equal(entry.needsSaving, true);
   assert.deepEqual(parseValues(entry.values).result, { reps: 5, rir: 2, weight: 90 });
+});
+
+const GROUPS = [{ id: 1, name: "Chest" }, { id: 2, name: "Arms" }];
+const EXERCISES = [
+  { id: 1, name: "BB Bench Press", muscle_group_id: 1, difficulty: 4, complexity: "High" },
+  { id: 2, name: "BB Curls", muscle_group_id: 2, difficulty: 2, complexity: null },
+  { id: 3, name: "DB Curls", muscle_group_id: 2, difficulty: null, complexity: null },
+];
+const found = (query) => searchExercises(EXERCISES, GROUPS, query).flatMap((g) => g.exercises.map((e) => e.id));
+
+test("exercise search: any case, words in any order, by name or muscle group", () => {
+  assert.deepEqual(found(""), [1, 2, 3]);
+  assert.deepEqual(found("  press BENCH "), [1]);
+  assert.deepEqual(found("arms"), [2, 3]);
+  assert.deepEqual(found("curls arms bb"), [2]);
+  assert.deepEqual(found("squat"), []);
+  assert.deepEqual(searchExercises(EXERCISES, GROUPS, "curl").map((g) => g.name), ["Arms"]);
+});
+
+test("ratings are put into words, leaving out what is missing", () => {
+  assert.equal(describeRatings(EXERCISES[0]), "Difficulty 4 of 5 · High complexity");
+  assert.equal(describeRatings(EXERCISES[1]), "Difficulty 2 of 5");
+  assert.equal(describeRatings(EXERCISES[2]), "");
 });

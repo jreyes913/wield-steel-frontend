@@ -14,7 +14,8 @@
     padding: var(--space-4);
   }
 
-  .app form label {
+  .app form label,
+  .app form .field {
     grid-template-columns: 1fr;
     gap: var(--space-2);
   }

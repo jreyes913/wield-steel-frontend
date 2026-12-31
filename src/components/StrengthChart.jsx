@@ -101,15 +101,15 @@ function StrengthChart({ athleteId, exercises, muscleGroups, mainExerciseId }) {
       {error && <p className="state state--error" role="alert">{error}</p>}
 
       <form onSubmit={(event) => event.preventDefault()}>
-        <label>
-          Exercise
+        <div className="field">
+          <span aria-hidden="true">Exercise</span>
           <ExerciseSelect
             exercises={exercises}
             muscleGroups={muscleGroups}
             value={selectedExerciseId}
             onChange={setSelectedExerciseId}
           />
-        </label>
+        </div>
         <label>
           Metric
           <select value={selectedMetric} onChange={(e) => setSelectedMetric(e.target.value)}>

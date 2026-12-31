@@ -10,18 +10,18 @@ const COMPLEXITY_LEVELS = ["Low", "Moderate", "High"];
 export const MAX_DIFFICULTY = 5;
 
 /**
- * The text of an exercise in a dropdown: "BB Bench Press · 4/5 · High".
- * A rating that is missing is left out, so with neither it is just the name.
+ * An exercise's ratings in words: "Difficulty 2 of 5 · Low complexity".
+ * A rating that is missing is left out, so with neither it is "".
  * @param {import("./types.js").Exercise} exercise
  * @returns {string}
  */
-export function exerciseLabel(exercise) {
-  const parts = [exercise.name];
+export function describeRatings(exercise) {
+  const parts = [];
   if (exercise.difficulty !== null && exercise.difficulty !== undefined) {
-    parts.push(`${exercise.difficulty}/${MAX_DIFFICULTY}`);
+    parts.push(`Difficulty ${exercise.difficulty} of ${MAX_DIFFICULTY}`);
   }
   if (exercise.complexity) {
-    parts.push(exercise.complexity);
+    parts.push(`${exercise.complexity} complexity`);
   }
   return parts.join(" · ");
 }
