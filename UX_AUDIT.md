@@ -41,12 +41,12 @@ records that were deleted afterwards.
 | 22 | Height and body weight | `components/AthleteForm.jsx:35`, `components/LogSession.jsx:27` | C7, C13 | "Must be a whole number" doesn't help someone who typed 5'11. | Low | The message gives an example | Fixed |
 | 23 | Strength chart | `components/StrengthChart.jsx:29` | C13 | Always starts empty. | Low | Starts on the athlete's main exercise | Fixed |
 | 24 | Bars stuck to the screen edges | `styles/logging.css:80` | C16 | They can cover the control that has keyboard focus. | Low | Scroll padding | Fixed |
-| 25 | Deleting sets, sessions, notes, days, programs | `setActions.js:36`, `pages/Athlete.jsx:99` | C5 | No undo. | Medium | Needs a restore or soft delete in the backend | Needs decision |
-| 26 | Program page order | `pages/ProgramDetail.jsx:98` | C1 | Days, the main content, come below assignments and dates. | Medium | Order: Days, Assigned athletes, Name and dates | Needs decision |
-| 27 | Units | `glossary.js:26` | C10, C13 | Weight, body weight and height have no unit, and body weight can't be 80.5. | Medium | A kg or lb setting on the coach, and decimals for body weight | Needs decision |
-| 28 | "Username" on sign-in | `App.jsx:71` | C10 | People expect "Email" if that is what they were given. | Low | Relabel to Email if every username is an email. Change the invitation email to match. | Needs decision |
-| 29 | Exercise dropdown | `exerciseInfo.js:20` | C10, C14 | 66 exercises with ratings such as "2/5 · Low", and no search. | Low | A search box; shorter labels | Needs decision |
-| 30 | Logo goes home | `components/NavBar.jsx:18` | C12 | There is no logo. Athletes is the home link. | Low | Add the name to the bar, linked home | Needs decision |
+| 25 | Deleting sets, sessions, notes, days, programs | `setActions.js:36`, `pages/Athlete.jsx:99` | C5 | No undo. | Medium | An “Undo” bar after every such delete; the backend keeps a copy for 24 hours | Fixed |
+| 26 | Program page order | `pages/ProgramDetail.jsx:98` | C1 | Days, the main content, come below assignments and dates. | Medium | Order: Days, Assigned athletes, Name and dates | Fixed |
+| 27 | Units | `glossary.js:26` | C10, C13 | Weight, body weight and height have no unit, and body weight can't be 80.5. | Medium | “Weights in: kg / lb” on Profile (heights follow: cm or in), labels only; body weight takes decimals | Fixed |
+| 28 | "Username" on sign-in | `App.jsx:71` | C10 | People expect "Email" if that is what they were given. | Low | Both user pools sign in by email, so the box says Email, and the invitation email gives the address | Fixed |
+| 29 | Exercise dropdown | `exerciseInfo.js:20` | C10, C14 | 66 exercises with ratings such as "2/5 · Low", and no search. | Low | A searchable picker, with “Difficulty 2 of 5 · Low complexity” on a second line | Fixed |
+| 30 | Logo goes home | `components/NavBar.jsx:18` | C12 | There is no logo. Athletes is the home link. | Low | “Wield Steel” in the menu bar, linked home | Fixed |
 
 ## Already met, left alone
 
