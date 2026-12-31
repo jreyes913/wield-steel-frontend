@@ -1,4 +1,4 @@
-// Program detail page: who it is assigned to, its name and dates, and its days.
+// Program detail page: its days, then who it is assigned to, then its name and dates.
 // Sets and exercises inside each day are handled by the day card components.
 
 import { useCallback, useEffect, useState } from "react";
@@ -92,13 +92,6 @@ function ProgramPage({ id }) {
       <Link className="back-link" to="/programs">← All programs</Link>
       <h1>{program.name}</h1>
 
-      <AssignedAthletes programId={program.id} assigned={program.athlete_ids} />
-
-      <section className="card">
-        <h4>Name and dates</h4>
-        <ProgramForm program={program} submitLabel="Save name and dates" onSubmit={handleSaveProgram} />
-      </section>
-
       <h4>Days</h4>
       {program.days.length === 0 && <p className="state">No days yet. Add the first one below, such as Leg day, then fill it with sets.</p>}
       {program.days.length > 0 && <p className="hint">{RIR_HINT} {TARGET_HINT}</p>}
@@ -121,6 +114,13 @@ function ProgramPage({ id }) {
         </label>
         <button type="submit" disabled={busy}>{busy ? "Adding…" : "Add day"}</button>
       </form>
+
+      <AssignedAthletes programId={program.id} assigned={program.athlete_ids} />
+
+      <section className="card">
+        <h4>Name and dates</h4>
+        <ProgramForm program={program} submitLabel="Save name and dates" onSubmit={handleSaveProgram} />
+      </section>
 
       <PageError message={error} />
     </div>
