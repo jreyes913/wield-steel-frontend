@@ -12,7 +12,6 @@ import LoadError from "../components/LoadError.jsx";
 import NotesList from "../components/NotesList.jsx";
 import SessionForm from "../components/SessionForm.jsx";
 import SessionSummary from "../components/SessionSummary.jsx";
-import SetsSummary from "../components/SetsSummary.jsx";
 import { formatDate } from "../formHelpers.js";
 import { useExercises } from "../useExercises.js";
 import { usePageTitle } from "../usePageTitle.js";
@@ -168,7 +167,6 @@ function Session({ athleteId, liftId }) {
           {/* The banner above already shows this; the heading is for screen readers. */}
           <h1 className="visually-hidden">{lift.athlete.name}: {formatDate(lift.date)}</h1>
 
-          <SetsSummary sets={lift.sets} exercises={exercises} />
           <LiftSetList
             lift={lift}
             results={results}

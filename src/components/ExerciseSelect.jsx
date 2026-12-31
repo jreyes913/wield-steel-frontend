@@ -1,6 +1,6 @@
 // The exercise picker: a button showing the chosen exercise, which opens a dialog with a
-// search box and every exercise under its muscle group. Used on the lift pages, the program
-// pages and the Strength chart. A dialog, not a popup inside the page, because a set's
+// search box and every exercise under its muscle group. Used on the lift pages and the
+// program pages. A dialog, not a popup inside the page, because a set's
 // column scrolls sideways and would cut a popup off.
 
 import { useEffect, useRef, useState } from "react";

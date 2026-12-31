@@ -9,7 +9,7 @@ function Terms() {
       <h2>The service</h2>
       <p>
         This is a tool for coaches: you record your athletes&apos; training, plan their programs
-        and follow their progress. Athletes do not have accounts. Coach accounts are by
+        and take the results into Excel. Athletes do not have accounts. Coach accounts are by
         invitation.
       </p>
 
@@ -32,7 +32,8 @@ function Terms() {
         <li>Record only what you need to coach them, and use it only for that.</li>
         <li>
           Do not share or publish an athlete&apos;s data without their permission. Your private
-          notes are included in exports, so check a file before you pass it on.
+          notes are included in the data downloads (not in spreadsheets), so check a file before you
+          pass it on.
         </li>
         <li>
           Coaches are users, not us. We do not check their qualifications and are not responsible
@@ -48,7 +49,7 @@ function Terms() {
 
       <h2>Not medical advice</h2>
       <p>
-        The app records and charts your training. It does not give medical or coaching advice.
+        The app records your athletes&apos; training and produces spreadsheets. It does not give medical or coaching advice.
         Lifting carries a risk of injury: train within your limits and talk to a professional if
         you are unsure.
       </p>

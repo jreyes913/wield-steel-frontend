@@ -9,8 +9,7 @@
     padding: var(--space-4);
   }
 
-  .card,
-  .chart {
+  .card {
     padding: var(--space-4);
   }
 
@@ -40,8 +39,7 @@
     padding: var(--space-3);
   }
 
-  .card,
-  .chart {
+  .card {
     padding: var(--space-3);
   }
 

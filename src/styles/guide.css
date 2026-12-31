@@ -1,4 +1,4 @@
-/* The Get Started page, and the metric hint under the Strength chart. */
+/* The Get Started page. */
 
 .steps {
   max-width: var(--width-prose);
@@ -46,10 +46,4 @@
   line-height: var(--leading-prose);
 
   color: var(--color-medium);
-}
-
-.metric-help {
-  margin-bottom: var(--space-4);
-
-  font-size: var(--text-small);
 }

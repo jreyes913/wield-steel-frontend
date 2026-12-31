@@ -31,8 +31,8 @@ function Privacy() {
       <ul>
         <li>An athlete&apos;s data can be seen by the coach who entered it, and by no other coach.</li>
         <li>
-          Athletes see their progress only when their coach shows it to them. The progress report
-          made for this leaves out the coach&apos;s notes and other athletes.
+          Athletes see their data only when their coach shows or gives it to them, for example as
+          a spreadsheet. The app&apos;s spreadsheets leave out the coach&apos;s private notes.
         </li>
         <li>
           Anything a coach prints, exports or shows on their screen is then in their hands and
@@ -55,13 +55,15 @@ function Privacy() {
         On an athlete&apos;s page a coach can export or delete that athlete. On the Profile page,
         &quot;Download all data&quot; saves everything the coach holds as a file, and &quot;Delete
         my account&quot; permanently deletes all athletes, sessions, notes, programs and the
-        coach&apos;s sign-in. Database backups may keep copies for a limited time after deletion
-        [retention period to be confirmed].
+        coach&apos;s sign-in. Database backups may keep copies for up to 35 days after deletion.
+      </p>
+      <p>
+        A coach can download spreadsheets of athletes&apos; programs and training. These hold
+        personal data and, once downloaded, are outside our control.
       </p>
       <p>
         When a coach deletes a session, set, note, program or group, a copy is kept so that it
-        can be restored. It can be restored for 24 hours, and is erased the next time the coach
-        deletes something after that. Deleting an athlete or an account erases these copies too.
+        can be restored. It can be restored for 24 hours, and is erased within a day after that. Deleting an athlete or an account erases these copies too.
       </p>
 
       <h2>Contact</h2>

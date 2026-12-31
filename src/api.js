@@ -34,7 +34,6 @@ import { errorMessage, OFFLINE, SIGNED_OUT } from "./errorMessages.js";
  * @typedef {import("./types.js").Deleted} Deleted
  * @typedef {import("./types.js").SubsetResult} SubsetResult
  * @typedef {import("./types.js").BodyWeightPoint} BodyWeightPoint
- * @typedef {import("./types.js").StrengthProgress} StrengthProgress
  */
 
 // Remove a trailing slash so we can always write paths like "/lifts".
@@ -287,28 +286,6 @@ export const updateLiftSubset = (subsetId, fields) =>
 
 /** @param {Id} subsetId @returns {Promise<Deleted>} */
 export const deleteLiftSubset = (subsetId) => request("DELETE", `/subsets/${subsetId}`);
-
-// ---------- Progress ----------
-
-/**
- * @param {Id} athleteId
- * @returns {Promise<BodyWeightPoint[]>} Only lifts that have a body weight.
- */
-export const getBodyWeightProgress = (athleteId) =>
-  request("GET", `/athletes/${athleteId}/progress/body-weight`);
-
-/**
- * @param {Id} athleteId
- * @param {Id} exerciseId
- * @param {string} [start]  YYYY-MM-DD, optional.
- * @param {string} [end]  YYYY-MM-DD, optional.
- * @returns {Promise<StrengthProgress>}
- */
-export const getStrengthProgress = (athleteId, exerciseId, start, end) =>
-  request(
-    "GET",
-    `/athletes/${athleteId}/progress/strength${buildQueryString({ exercise_id: exerciseId, start, end })}`
-  );
 
 // ---------- Programs ----------
 /** @returns {Promise<ProgramSummary[]>} Without their days. */

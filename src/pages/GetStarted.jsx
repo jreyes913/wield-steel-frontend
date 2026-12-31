@@ -1,20 +1,10 @@
-// Get Started page: how to use the app, then what the lifting terms, roster
-// numbers and chart metrics mean. It is plain text with no data to load, so it has no loading or
+// Get Started page: how to use the app, then what the lifting terms and the roster
+// flag mean. It is plain text with no data to load, so it has no loading or
 // error state. The wording lives in glossary.js.
 
 import { Link } from "react-router-dom";
 import { usePageTitle } from "../usePageTitle.js";
-import { EXERCISE_TERMS, METRIC_HELP, ROSTER_TERMS, TERMS } from "../glossary.js";
-
-// Metric name (as in the Strength chart's dropdown) -> its glossary key.
-const METRICS = [
-  ["Weight", "weight"],
-  ["Estimated 1RM (per set)", "e1rm"],
-  ["Daily 1RM", "daily_1rm"],
-  ["Intensity", "intensity"],
-  ["Load", "load"],
-  ["Volume", "volume"],
-];
+import { EXERCISE_TERMS, ROSTER_TERMS, TERMS } from "../glossary.js";
 
 function GetStarted() {
   usePageTitle("Get Started");
@@ -61,11 +51,10 @@ function GetStarted() {
       </section>
 
       <section className="card">
-        <h4>Review and show progress</h4>
+        <h4>Review sessions</h4>
         <ol className="steps">
-          <li>An athlete&apos;s page has their charts, past sessions and your private notes.</li>
+          <li>An athlete&apos;s page has their past sessions, programs and your private notes.</li>
           <li>On a session, <strong>Compare with a past session</strong> shows an earlier one of theirs beside it.</li>
-          <li><strong>Progress report</strong> is the page to show or print for the athlete. It has no notes, flags or other athletes.</li>
           <li><strong>Archive</strong> hides an athlete from the roster. <strong>Delete athlete</strong> removes their data for good.</li>
         </ol>
       </section>
@@ -90,7 +79,7 @@ function GetStarted() {
       </section>
 
       <section className="card">
-        <h4>The roster numbers</h4>
+        <h4>The roster flag</h4>
         <dl className="glossary">
           {ROSTER_TERMS.map(({ term, meaning }) => (
             <div key={term}>
@@ -117,30 +106,13 @@ function GetStarted() {
         <h4>Exercise ratings</h4>
         <p>
           Each exercise can have a Difficulty and a Complexity, shown when you choose an
-          exercise (search by its name or muscle) and listed on the <Link to="/exercises">Exercises</Link> page. Sessions and
-          program days summarise them.
+          exercise (search by its name or muscle) and listed on the <Link to="/exercises">Exercises</Link> page.
         </p>
         <dl className="glossary">
           {EXERCISE_TERMS.map(({ term, meaning }) => (
             <div key={term}>
               <dt>{term}</dt>
               <dd>{meaning}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="card">
-        <h4>Strength metrics</h4>
-        <p>
-          Charted per exercise. A set needs weight and reps to appear. A 1RM needs RIR 0–5;
-          intensity and load also need an RIR and a 1RM from that day.
-        </p>
-        <dl className="glossary">
-          {METRICS.map(([label, key]) => (
-            <div key={key}>
-              <dt>{label}</dt>
-              <dd>{METRIC_HELP[key]}</dd>
             </div>
           ))}
         </dl>
