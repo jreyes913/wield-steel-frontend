@@ -32,7 +32,7 @@ const signInComponents = {
       <div className="signin-header">
         <h1>Wield Steel</h1>
         <p>For coaches: record your athletes&apos; training and see how they are doing.</p>
-        <p>Your username is in your invitation email.</p>
+        <p>Sign in with the email address your invitation was sent to.</p>
       </div>
     );
   },
@@ -44,6 +44,21 @@ const signInComponents = {
       </p>
     );
   },
+};
+
+/**
+ * The sign-in name is an email address, so both forms that ask for it say so. The type gives
+ * phones the email keyboard; autocomplete stays "username" for password managers.
+ */
+const emailField = {
+  label: "Email",
+  placeholder: "Enter your email",
+  type: "email",
+  autocomplete: "username",
+};
+const signInFields = {
+  signIn: { username: emailField },
+  forgotPassword: { username: emailField },
 };
 
 /** The navigation bar and pages. The progress report stands alone, so it can be shown to an athlete. */
@@ -83,7 +98,7 @@ function SignedInApp() {
   return (
     // The app is invite-only (users are created in Cognito), so sign-up is hidden.
     // Nothing inside renders until the user has signed in.
-    <Authenticator hideSignUp components={signInComponents}>
+    <Authenticator hideSignUp components={signInComponents} formFields={signInFields}>
       {({ signOut }) => (
         // "app" here too, so the gate's buttons are styled like the rest.
         <div className="app">
