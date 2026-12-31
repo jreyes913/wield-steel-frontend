@@ -190,7 +190,7 @@ a:hover {
   color: var(--color-danger);
 }
 
-/* Loading, empty and error messages that stand in for a list or a chart. */
+/* Loading, empty and error messages that stand in for a list or a page. */
 .state {
   margin-bottom: var(--space-5);
   padding: var(--space-4);

@@ -1,5 +1,4 @@
-/* Logging a session: the always-open boxes, what is unsaved, saving, and the summary.
-   Also the progress report's layout. */
+/* Logging a session: the always-open boxes, what is unsaved, saving, and the summary. */
 
 /* Whose session this is stays on screen while scrolling through the sets. */
 .athlete-banner {
@@ -106,20 +105,4 @@
 
 .data-table td.summary-met {
   color: var(--color-success);
-}
-
-/* ---------- Progress report ---------- */
-
-.report-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.report-figure {
-  margin: 0;
-
-  color: var(--color-text);
-  font-size: var(--text-display);
-  font-variant-numeric: tabular-nums;
 }

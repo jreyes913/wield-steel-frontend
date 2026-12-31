@@ -165,29 +165,12 @@
  * @typedef {object} AthleteStats
  * @property {string | null} last_session  YYYY-MM-DD.
  * @property {number | null} days_since_last
- * @property {number} sessions_7d
- * @property {ExerciseRef | null} main_exercise
- * @property {number | null} trend_pct  Change in best estimated 1RM, last 28 days against the 28 before.
- * @property {number | null} completion_pct  Planned sets performed in the last 28 days.
- * @property {number} planned_sets
- * @property {number} performed_sets
  * @property {("inactive" | "declining" | "low_completion")[]} flags
- */
-
-/**
- * @typedef {object} RecentBest
- * @property {ExerciseRef} exercise
- * @property {number} days  Days it was trained in the last 56.
- * @property {number | null} best_e1rm
- * @property {string | null} e1rm_date
- * @property {number | null} top_weight
- * @property {number | null} top_reps
- * @property {string | null} top_date
  */
 
 /** @typedef {{ athlete: Athlete, stats: AthleteStats }} RosterEntry */
 
-/** GET /athletes/{id}. @typedef {Athlete & { stats: AthleteStats, recent_bests: RecentBest[] }} AthleteDetail */
+/** GET /athletes/{id}. @typedef {Athlete & { stats: AthleteStats }} AthleteDetail */
 
 /**
  * A coach's group of athletes.
@@ -207,45 +190,6 @@
  * @property {string} body
  * @property {string} created_at
  * @property {string} updated_at
- */
-
-// ---------- Progress ----------
-
-/** @typedef {{ date: string, body_weight: number }} BodyWeightPoint */
-
-/**
- * One set of the chosen exercise, with the numbers worked out from it.
- * Each is null when it can't be worked out (for example no RIR was recorded).
- * @typedef {object} StrengthSet
- * @property {string} date
- * @property {number} lift_id
- * @property {number} set_position
- * @property {number} subset_position
- * @property {number} weight
- * @property {number} reps
- * @property {number | null} rir
- * @property {number | null} e1rm  Estimated one-rep max from this set.
- * @property {number | null} daily_1rm  The day's best e1rm.
- * @property {number | null} intensity
- * @property {number | null} load
- * @property {number | null} volume  Running total of load within the day.
- */
-
-/**
- * One day's summary of the chosen exercise.
- * @typedef {object} StrengthDay
- * @property {string} date
- * @property {number | null} daily_1rm
- * @property {number} top_weight
- * @property {number} set_count
- * @property {number | null} volume
- */
-
-/**
- * @typedef {object} StrengthProgress
- * @property {ExerciseRef} exercise
- * @property {StrengthDay[]} days  One per day. Holds daily_1rm.
- * @property {StrengthSet[]} sets  One per set. Holds every other metric.
  */
 
 // ---------- Values the frontend sends ----------

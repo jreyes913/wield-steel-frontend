@@ -2,7 +2,7 @@
 
 A small React frontend for the Wield Steel API: a tool for a coach to record and evaluate their
 athletes' training. Only coaches sign in. Athletes are records the coach keeps; they have no
-account, and see their progress only when the coach shows them the progress report.
+account, and see their data only when the coach shows or gives it to them.
 
 ## Run it locally
 
@@ -62,7 +62,7 @@ src/
   undo.js             The offer to undo the last delete, and telling the screen to load again.
   useAction.js        Runs one change at a time, so a double click can't add something twice.
   usePageTitle.js     The browser tab's title.
-  athleteStats.js     The roster numbers and flags, put into words.
+  athleteStats.js     The roster flag, put into words.
   subsetFields.js     The boxes of an exercise being added or edited, and checking them.
   programFields.js    How a planned exercise's numbers are shown.
   useExercises.js     Loads the exercise list and muscle groups.
@@ -74,15 +74,13 @@ src/
   showCell.js         Scrolls a set's cell into view when it turns into inputs.
   blocks.js           Groups a day's sets into Blocks A, B, C… by their exercises (display only).
   exerciseSearch.js   The exercise picker's search.
-  chartSetup.js       Registers the Chart.js pieces the charts use, with the dark theme colours.
-  glossary.js         Plain-language explanations of lifting terms, roster numbers and metrics.
+  glossary.js         Plain-language explanations of lifting terms and the roster flag.
   exerciseInfo.js     Difficulty and Complexity helpers.
   pages/
     Athletes.jsx      The roster: flagged athletes first, add athlete, groups, archived.
-    Athlete.jsx       One athlete: log a session, numbers, charts, sessions, programs, notes,
+    Athlete.jsx       One athlete: log a session, sessions, programs, notes,
                       edit, archive, export, delete.
     LiftDetail.jsx    One session: log it, change its sets, compare with a past lift, note it.
-    Report.jsx        The progress report to show an athlete, on screen or printed.
     Programs.jsx      List of programs + form to create one.
     ProgramDetail.jsx One program: assigned athletes, name and dates, days.
     Exercises.jsx     Every exercise with its Difficulty and Complexity (read-only).
@@ -92,7 +90,7 @@ src/
     Privacy.jsx       Privacy Policy (public, draft). Terms.jsx is the Terms of Service.
   components/
     CoachGate.jsx     Asks the backend whether the sign-in is a coach before showing anything.
-    NavBar.jsx, LegalPage.jsx, SiteFooter.jsx
+    NavBar.jsx, LegalPage.jsx, SiteFooter.jsx, PageBoundary.jsx (offers Reload)
     Athletes:  AthleteForm, AthletePicker, ManageGroups, GroupFilter, AssignedAthletes,
                LogSession, KeyNumbers, NotesList
     Sessions:  LiftSetList, LiftSetColumn, LiftSubsetCell, SubsetEntry, NewLiftSet,
@@ -100,9 +98,8 @@ src/
                LiftDatePicker, HistoricalLiftPanel, SessionForm
     Programs:  ProgramDayCard, ProgramSetColumn, ProgramSubsetCell, NewProgramSet,
                ProgramForm
-    Shared:    UndoBar, UnitHint, SetBlock, SetLead, SetActionsToolbar, SetsSummary, SubsetValues, SubsetForm,
+    Shared:    UndoBar, UnitHint, SetBlock, SetLead, SetActionsToolbar, SubsetValues, SubsetForm,
                NewSetBlock, ExerciseSelect, SavedNote, PageError, LoadError
-    Charts:    BodyWeightChart, StrengthChart, DailyMaxChart
   styles/
     index.css         Imports the files below, in the order they apply. Keep that order.
     tokens.css        The brand guide's dark palette, spacing, fonts and type scale (the only
@@ -110,8 +107,7 @@ src/
     athletes.css      Roster, athlete page, groups, notes.
     picker.css        The exercise picker.
     undo.css          The undo bar and the room made for it.
-    logging.css       Entry boxes, unsaved marking, save bar, planned against performed, report.
-    print.css         Prints the progress report black on white.
+    logging.css       Entry boxes, unsaved marking, save bar, planned against performed.
     ...               One file per part of the app; each says what it covers at the top.
 ```
 
@@ -154,9 +150,8 @@ scale in `base.css`. Fonts (Poppins, Parkinsans, Noto Serif Kannada) load from G
 Exercises can have a **Difficulty** (1–5, how taxing to train hard) and a **Complexity**
 (Low, Moderate or High, how much technique). Both come from the backend's `GET /exercises`
 and are entered directly in the database; the app only displays them. Many exercises have
-neither yet, so everything treats them as optional. The exercise picker shows them (`Difficulty 4 of 5 · High complexity`),
-`/exercises` lists them, and each lift and program day summarises them. The summary says how
-many exercises it could not rate. The wording lives in `glossary.js`, the maths in
+neither yet, so everything treats them as optional. The exercise picker shows them (`Difficulty 4 of 5 · High complexity`)
+and `/exercises` lists them. The wording lives in `glossary.js`, the formatting in
 `exerciseInfo.js`.
 
 ## Types and editor hints
@@ -175,7 +170,8 @@ npx -p typescript@5 tsc -p jsconfig.json
 ## Bundle size
 
 - **Pages load on demand.** `App.jsx` uses `React.lazy`, so only the Athletes page ships in the
-  first download. Chart.js is only fetched when an athlete's page is opened.
+  first download. A tab left open across a release can't fetch pages that have gone, so
+  `PageBoundary` offers Reload.
 - **The sign-in page is most of what's left.** Amplify's Authenticator (with its state
   machine, QR-code and form libraries) is about 400 kB of the first download. It wraps the
   whole app, so everyone needs it before anything else shows.
@@ -235,7 +231,7 @@ fields as `null`, not `""`.
 `/privacy` and `/terms` are routed outside the sign-in wall in `App.jsx`, so they open without an
 account. Both carry a "Last updated" date (change `updated` on the `LegalPage` whenever the text
 changes) and are marked "Draft: have a lawyer review before launch.", with placeholders for the
-support email, backup retention and governing law. Sign-up stays hidden (`hideSignUp`).
+support email and governing law. Sign-up stays hidden (`hideSignUp`).
 
 ## Staging
 

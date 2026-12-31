@@ -7,7 +7,7 @@ import { createAthlete, getAthletes, getGroups, getRoster } from "../api.js";
 import AthleteForm from "../components/AthleteForm.jsx";
 import GroupFilter from "../components/GroupFilter.jsx";
 import ManageGroups from "../components/ManageGroups.jsx";
-import { flagReasons, formatChange } from "../athleteStats.js";
+import { flagReasons } from "../athleteStats.js";
 import { formatDate, todayAsDateString } from "../formHelpers.js";
 import { useDataChange } from "../undo.js";
 import { clearUnsaved, confirmLeave } from "../unsaved.js";
@@ -33,14 +33,6 @@ function RosterCard({ entry: { athlete, stats } }) {
         )}
         <span className="roster-stats">
           <span>Last session: {stats.last_session ? formatDate(stats.last_session) : "never"}</span>
-          <span>{stats.sessions_7d} {stats.sessions_7d === 1 ? "session" : "sessions"} in 7 days</span>
-          {stats.main_exercise && (
-            <span>
-              {stats.main_exercise.name}
-              {stats.trend_pct === null ? "" : ` ${formatChange(stats.trend_pct)}`}
-            </span>
-          )}
-          {stats.completion_pct !== null && <span>{stats.completion_pct}% of plan done</span>}
         </span>
       </Link>
     </li>

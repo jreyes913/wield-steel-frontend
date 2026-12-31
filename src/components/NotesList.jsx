@@ -69,7 +69,7 @@ function NotesList({ athleteId, liftId }) {
   return (
     <section className="card">
       <h4>{liftId === undefined ? "Notes" : "Notes on this session"}</h4>
-      <p>Private to you. They never appear on the progress report.</p>
+      <p>Private to you. Spreadsheets leave them out.</p>
       {error && <p className="state state--error" role="alert">{error}</p>}
 
       <form onSubmit={handleAdd} className="note-form">

@@ -1,7 +1,6 @@
-/* Cards and chart boxes: the bordered panels most pages are built from. */
+/* Cards: the bordered panels most pages are built from. */
 
-.card,
-.chart {
+.card {
   background: var(--color-surface);
 
   border: var(--border-width) solid var(--color-border);

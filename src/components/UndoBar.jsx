@@ -23,8 +23,7 @@ function keepFocusClear() {
   }
 }
 
-/** @param {{ hidden: boolean }} props  Hidden on the progress report, which athletes see. */
-function UndoBar({ hidden }) {
+function UndoBar() {
   const offer = useUndoOffer();
   const bar = useRef(/** @type {HTMLDivElement | null} */ (null));
   const { pathname } = useLocation();
@@ -62,7 +61,7 @@ function UndoBar({ hidden }) {
     };
   }, []);
 
-  const shown = offer !== null && !hidden;
+  const shown = offer !== null;
   return (
     <div ref={bar} className={shown ? "undo-bar undo-bar--shown" : "undo-bar"}>
       <p className="undo-text" role="status">

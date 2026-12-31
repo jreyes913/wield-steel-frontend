@@ -93,9 +93,6 @@
   --color-danger: var(--dark-error);
   --color-success: var(--dark-success);
 
-  /* The chart line. (Chart.js reads it as a plain colour, so no color-mix() here.) */
-  --chart-line: var(--dark-primary);
-
   /* Boxed look: edges come from borders, not shadows. */
   --shadow: none;
   --shadow-button: none;

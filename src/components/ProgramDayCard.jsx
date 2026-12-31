@@ -10,7 +10,6 @@ import NewSetBlock from "./NewSetBlock.jsx";
 import ProgramSetColumn from "./ProgramSetColumn.jsx";
 import SetActionsToolbar from "./SetActionsToolbar.jsx";
 import SetBlock from "./SetBlock.jsx";
-import SetsSummary from "./SetsSummary.jsx";
 import { groupSetsIntoBlocks } from "../blocks.js";
 import { nextPosition } from "../formHelpers.js";
 import { useSetActions } from "../setActions.js";
@@ -89,8 +88,6 @@ function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
         <button type="submit" className="secondary" disabled={!isRenamed || dayAction.busy}>Rename day</button>
         <button type="button" className="danger" disabled={dayAction.busy} onClick={handleDeleteDay}>Delete day</button>
       </form>
-
-      <SetsSummary sets={day.sets} exercises={exercises} />
 
       {day.sets.length > 0 && (
         <SetActionsToolbar

@@ -1,4 +1,4 @@
-// One athlete: log a session, how they are doing, their past sessions, programs,
+// One athlete: log a session, their past sessions, programs,
 // the coach's notes, and managing their record.
 
 import { useCallback, useEffect, useState } from "react";
@@ -13,14 +13,12 @@ import {
   updateAthlete,
 } from "../api.js";
 import AthleteForm from "../components/AthleteForm.jsx";
-import BodyWeightChart from "../components/BodyWeightChart.jsx";
 import KeyNumbers from "../components/KeyNumbers.jsx";
 import LoadError from "../components/LoadError.jsx";
 import LogSession from "../components/LogSession.jsx";
 import NotesList from "../components/NotesList.jsx";
 import PageError from "../components/PageError.jsx";
 import SavedNote from "../components/SavedNote.jsx";
-import StrengthChart from "../components/StrengthChart.jsx";
 import { flagReasons } from "../athleteStats.js";
 import { useUnit } from "../coach.js";
 import { downloadJson, formatDate, formatWeight, todayAsDateString } from "../formHelpers.js";
@@ -28,7 +26,6 @@ import { dismissUndo, offerUndo, useDataChange } from "../undo.js";
 import { clearUnsaved, confirmLeave } from "../unsaved.js";
 import { amount, heightUnit, withUnit } from "../units.js";
 import { useAction } from "../useAction.js";
-import { useExercises } from "../useExercises.js";
 import { usePageTitle } from "../usePageTitle.js";
 
 /** @typedef {import("../types.js").AthleteDetail} AthleteDetail */
@@ -57,7 +54,6 @@ function AthletePage({ id }) {
   const [done, setDone] = useState("");
   const { busy, run } = useAction(setError);
   usePageTitle(athlete?.name);
-  const { exercises, muscleGroups } = useExercises(setError);
 
   const load = useCallback(async () => {
     setError("");
@@ -165,12 +161,8 @@ function AthletePage({ id }) {
       <LogSession athleteId={id} programs={programs} />
       <KeyNumbers stats={athlete.stats} />
       <p>
-        <Link className="button-link" to={`/athletes/${id}/report`}>Progress report to show {athlete.first_name}</Link>{" "}
         <Link className="button-link" to={`/export?athlete=${id}`}>Excel training data</Link>
       </p>
-
-      <BodyWeightChart athleteId={id} />
-      <StrengthChart athleteId={id} exercises={exercises} muscleGroups={muscleGroups} mainExerciseId={athlete.stats.main_exercise?.id} />
 
       <h4>Past sessions</h4>
       {lifts.length === 0 ? (
