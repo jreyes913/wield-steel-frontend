@@ -1,5 +1,5 @@
 // One exercise inside a set, shown as a cell of the set's column on the lift page. The
-// boxes for what was performed are always open; "Exercise" swaps which exercise it is.
+// boxes for what was performed are always open; "Change exercise" swaps which exercise it is.
 // In the comparison column (read-only) it is just the numbers.
 
 import { useState } from "react";
@@ -8,6 +8,7 @@ import ExerciseSelect from "./ExerciseSelect.jsx";
 import SubsetEntry from "./SubsetEntry.jsx";
 import SubsetValues from "./SubsetValues.jsx";
 import { formatWeight } from "../formHelpers.js";
+import { useAction } from "../useAction.js";
 
 /**
  * Everything but subset is only needed when it is editable.
@@ -33,27 +34,23 @@ function LiftSubsetCell({
 }) {
   const [isChanging, setIsChanging] = useState(false);
 
-  async function handleExercise(exerciseId) {
+  const { busy, run } = useAction(onError);
+
+  function handleExercise(exerciseId) {
     if (exerciseId === "") return;
-    try {
+    run(async () => {
       await updateLiftSubset(subset.id, { exercise_id: Number(exerciseId) });
       setIsChanging(false);
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
+      await onChanged();
+    });
   }
 
-  async function handleDelete() {
-    if (!window.confirm(`Delete ${subset.exercise.name} from this set?`)) {
-      return;
-    }
-    try {
+  function handleDelete() {
+    if (!window.confirm(`Delete ${subset.exercise.name} from this set? This can't be undone.`)) return;
+    run(async () => {
       await deleteLiftSubset(subset.id);
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
+      await onChanged();
+    });
   }
 
   if (readOnly) {
@@ -88,9 +85,9 @@ function LiftSubsetCell({
       <SubsetEntry subset={subset} setPosition={setPosition} results={results} />
       <div className="subset-actions">
         <button type="button" onClick={() => setIsChanging(!isChanging)}>
-          {isChanging ? "Cancel" : "Change"}
+          {isChanging ? "Cancel" : "Change exercise"}
         </button>
-        <button type="button" className="danger" onClick={handleDelete}>Delete</button>
+        <button type="button" className="danger" disabled={busy} onClick={handleDelete}>Delete</button>
       </div>
     </li>
   );

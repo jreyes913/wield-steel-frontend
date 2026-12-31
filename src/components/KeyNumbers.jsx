@@ -1,11 +1,12 @@
 // An athlete's headline numbers, each under its label.
 
 import { formatChange } from "../athleteStats.js";
+import { formatDate } from "../formHelpers.js";
 
 /** @param {{ stats: import("../types.js").AthleteStats }} props */
 function KeyNumbers({ stats }) {
   const numbers = [
-    ["Last session", stats.last_session ?? "Never"],
+    ["Last session", stats.last_session ? formatDate(stats.last_session) : "Never"],
     ["Sessions in 7 days", stats.sessions_7d],
     [
       stats.main_exercise ? `${stats.main_exercise.name} trend` : "Strength trend",

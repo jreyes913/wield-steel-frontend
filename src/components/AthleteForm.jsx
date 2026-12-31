@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { parseEntry } from "../formHelpers.js";
+import { useUnsaved } from "../unsaved.js";
+import { useAction } from "../useAction.js";
 
 // The choices in the Gender dropdown. These exact words are what gets saved.
 const GENDERS = ["Male", "Female"];
@@ -26,34 +28,33 @@ function AthleteForm({ athlete, submitLabel, onSubmit, onCancel }) {
   );
   const [height, setHeight] = useState(String(athlete?.height ?? ""));
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useAction(setError);
+
+  // Compared with how the form started, so opening it is not a change.
+  const typed = JSON.stringify([firstName, lastName, dob, gender, height]);
+  const [start] = useState(typed);
+  useUnsaved(typed !== start);
 
   async function handleSubmit(event) {
     event.preventDefault();
     const parsedHeight = parseEntry(height, true);
     if (parsedHeight === undefined) {
-      setError("Height must be a whole number.");
+      setError("Height must be a whole number, such as 180. Leave out feet and inches marks.");
       return;
     }
-    setError("");
-    setBusy(true);
-    try {
-      await onSubmit({
+    await run(() =>
+      onSubmit({
         first_name: firstName.trim(),
         last_name: emptyToNull(lastName),
         dob: emptyToNull(dob),
         gender: emptyToNull(gender),
         height: parsedHeight,
-      });
-    } catch (err) {
-      setError(err.message);
-    }
-    setBusy(false);
+      })
+    );
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      {error && <p className="state state--error" role="alert">{error}</p>}
       <label>
         First name
         <input value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="off" required />
@@ -77,10 +78,11 @@ function AthleteForm({ athlete, submitLabel, onSubmit, onCancel }) {
       </label>
       <label>
         Height (whole number, optional)
-        <input inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value)} />
+        <input inputMode="numeric" autoComplete="off" value={height} onChange={(e) => { setError(""); setHeight(e.target.value); }} />
       </label>
+      {error && <p className="field-error" role="alert">{error}</p>}
       <div className="button-row">
-        <button type="submit" disabled={busy}>{submitLabel}</button>
+        <button type="submit" disabled={busy}>{busy ? "Saving…" : submitLabel}</button>
         <button type="button" onClick={onCancel}>Cancel</button>
       </div>
     </form>

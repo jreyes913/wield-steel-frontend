@@ -1,6 +1,7 @@
 /* Data tables, and the toolbar above a day's sets. */
 
 .table-wrap {
+  position: relative; /* keeps its visually-hidden header inside, so the page can't widen */
   overflow-x: auto;
 
   background: var(--color-surface);

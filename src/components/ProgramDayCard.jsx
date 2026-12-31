@@ -15,6 +15,8 @@ import { groupSetsIntoBlocks } from "../blocks.js";
 import { nextPosition } from "../formHelpers.js";
 import { useSetActions } from "../setActions.js";
 import { useSetSelection } from "../setSelection.js";
+import { useUnsaved } from "../unsaved.js";
+import { useAction } from "../useAction.js";
 
 /**
  * @param {object} props
@@ -26,9 +28,12 @@ import { useSetSelection } from "../setSelection.js";
  */
 function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
   const [dayName, setDayName] = useState(day.name);
+  const isRenamed = dayName !== day.name;
+  useUnsaved(isRenamed);
+  const dayAction = useAction(onError);
 
   const selection = useSetSelection(day.sets);
-  const { handleCopySets, handleDeleteSets } = useSetActions({
+  const { handleCopySets, handleDeleteSets, busy } = useSetActions({
     sets: day.sets,
     selection,
     // A copy has the same exercises and targets.
@@ -49,26 +54,24 @@ function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
     onError,
   });
 
-  async function handleRename(event) {
+  function handleRename(event) {
     event.preventDefault();
-    try {
-      await updateProgramDay(day.id, dayName);
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
+    const name = dayName.trim();
+    dayAction.run(async () => {
+      await updateProgramDay(day.id, name);
+      setDayName(name);
+      await onChanged();
+    });
   }
 
-  async function handleDeleteDay() {
-    if (!window.confirm(`Delete day "${day.name}" and its sets?`)) {
+  function handleDeleteDay() {
+    if (!window.confirm(`Delete the day "${day.name}" and its sets? This can't be undone. Sessions already logged from it stay.`)) {
       return;
     }
-    try {
+    dayAction.run(async () => {
       await deleteProgramDay(day.id);
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
+      await onChanged();
+    });
   }
 
   return (
@@ -78,10 +81,11 @@ function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
           aria-label="Day name"
           value={dayName}
           onChange={(e) => setDayName(e.target.value)}
+          maxLength={100}
           required
         />
-        <button type="submit" className="secondary">Rename</button>
-        <button type="button" className="danger" onClick={handleDeleteDay}>Delete day</button>
+        <button type="submit" className="secondary" disabled={!isRenamed || dayAction.busy}>Rename day</button>
+        <button type="button" className="danger" disabled={dayAction.busy} onClick={handleDeleteDay}>Delete day</button>
       </form>
 
       <SetsSummary sets={day.sets} exercises={exercises} />
@@ -89,6 +93,7 @@ function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
       {day.sets.length > 0 && (
         <SetActionsToolbar
           selection={selection}
+          busy={busy}
           onCopy={handleCopySets}
           onDelete={handleDeleteSets}
         />
@@ -131,7 +136,6 @@ function ProgramDayCard({ day, exercises, muscleGroups, onChanged, onError }) {
           exercises={exercises}
           muscleGroups={muscleGroups}
           onChanged={onChanged}
-          onError={onError}
         />
       </NewSetBlock>
     </div>

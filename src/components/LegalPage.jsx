@@ -3,6 +3,7 @@
 
 import { Link } from "react-router-dom";
 import SiteFooter from "./SiteFooter.jsx";
+import { usePageTitle } from "../usePageTitle.js";
 
 /**
  * @param {{ title: string, updated: string, children: import("react").ReactNode }} props
@@ -10,6 +11,7 @@ import SiteFooter from "./SiteFooter.jsx";
  *   children are the sections.
  */
 function LegalPage({ title, updated, children }) {
+  usePageTitle(title);
   return (
     <div className="app">
       <main className="page legal">

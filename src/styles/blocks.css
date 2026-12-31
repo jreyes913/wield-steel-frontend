@@ -262,7 +262,7 @@
 }
 
 .app .subset select,
-.app .subset input[type="number"] {
+.app .subset input[inputmode] {
   min-width: 0;
   padding: var(--space-1);
 

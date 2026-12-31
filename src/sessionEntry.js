@@ -6,6 +6,7 @@
 // what is saved.
 
 import { formatWeight, parseEntry } from "./formHelpers.js";
+import { PERFORMED_FIELDS } from "./subsetFields.js";
 
 /** @typedef {import("./types.js").Lift} Lift */
 /** @typedef {import("./types.js").LiftSubset} LiftSubset */
@@ -13,12 +14,7 @@ import { formatWeight, parseEntry } from "./formHelpers.js";
 /** @typedef {Record<number, Partial<Record<Field, string>>>} Edits  What was typed, by subset id. */
 /** @typedef {{ reps: number | null, rir: number | null, weight: number | null }} Result */
 
-/** @type {{ name: Field, label: string, whole: boolean }[]} */
-export const FIELDS = [
-  { name: "reps", label: "Reps", whole: true },
-  { name: "rir", label: "RIR", whole: true },
-  { name: "weight", label: "Weight", whole: false },
-];
+export const FIELDS = /** @type {{ name: Field, label: string, whole: boolean }[]} */ (PERFORMED_FIELDS);
 
 const text = (value) => (value === null || value === undefined ? "" : String(value));
 

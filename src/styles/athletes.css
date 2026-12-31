@@ -242,6 +242,7 @@
 }
 
 /* A date in a table stays on one line, which also keeps it wide enough to tap. */
-.data-table .row-link {
+.data-table .row-link,
+.data-table .date {
   white-space: nowrap;
 }

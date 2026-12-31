@@ -3,6 +3,7 @@
 // buttons pick a different date or close the comparison.
 
 import { useState } from "react";
+import { formatDate } from "../formHelpers.js";
 import LiftSetList from "./LiftSetList.jsx";
 
 /**
@@ -18,15 +19,15 @@ function HistoricalLiftPanel({ lift, onChangeDate, onRemove }) {
   const [isOpen, setIsOpen] = useState(() => !window.matchMedia("(max-width: 1100px)").matches);
 
   return (
-    <section className="lift-history" aria-label="Past lift for comparison">
+    <section className="lift-history" aria-label="Past session for comparison">
       <div className="lift-history-header">
         <div>
-          <p className="lift-history-label">Past lift · read-only</p>
-          <h4 className="lift-history-date">{lift ? `Lift on ${lift.date}` : "Loading…"}</h4>
+          <p className="lift-history-label">Past session · can&apos;t be changed here</p>
+          <h4 className="lift-history-date">{lift ? `Session on ${formatDate(lift.date)}` : "Loading…"}</h4>
         </div>
         <div className="lift-history-actions">
           <button type="button" onClick={onChangeDate}>Change date</button>
-          <button type="button" onClick={onRemove}>✕ Remove comparison</button>
+          <button type="button" onClick={onRemove}>Close comparison</button>
         </div>
       </div>
 

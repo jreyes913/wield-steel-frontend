@@ -14,6 +14,8 @@ import SetActionsToolbar from "./SetActionsToolbar.jsx";
 import SetBlock from "./SetBlock.jsx";
 import { groupSetsIntoBlocks } from "../blocks.js";
 import { nextPosition } from "../formHelpers.js";
+import { RIR_HINT } from "../glossary.js";
+import { FIELDS } from "../sessionEntry.js";
 import { useSetActions } from "../setActions.js";
 import { useSetSelection } from "../setSelection.js";
 
@@ -33,12 +35,13 @@ function LiftSetList({ lift, readOnly = false, results, exercises, muscleGroups,
   const newSetPosition = nextPosition(lift.sets);
   const blocks = groupSetsIntoBlocks(lift.sets);
 
-  const { handleCopySets, handleDeleteSets } = useSetActions({
+  const { handleCopySets, handleDeleteSets, busy } = useSetActions({
     sets: lift.sets,
     selection,
-    // A copy has the same exercises, reps, RIR and weight.
-    copySet: (set, position) =>
-      createLiftSet(lift.id, {
+    // A copy has the same exercises, reps, RIR and weight. Values that aren't saved yet
+    // are copied too, and stay unsaved in the copy.
+    copySet: async (set, position) => {
+      const copy = await createLiftSet(lift.id, {
         position: position,
         subsets: set.subsets.map((subset) => ({
           exercise_id: subset.exercise.id,
@@ -47,7 +50,14 @@ function LiftSetList({ lift, readOnly = false, results, exercises, muscleGroups,
           rir: subset.rir,
           weight: subset.weight,
         })),
-      }),
+      });
+      set.subsets.forEach((subset, i) => {
+        const { values, unsaved } = results.entries.get(subset.id);
+        for (const { name } of FIELDS) {
+          if (unsaved[name]) results.type(copy.subsets[i].id, name, values[name]);
+        }
+      });
+    },
     deleteSet: (set) => deleteLiftSet(set.id),
     onChanged,
     onError,
@@ -56,11 +66,13 @@ function LiftSetList({ lift, readOnly = false, results, exercises, muscleGroups,
   return (
     <>
       {lift.sets.length === 0 && (
-        <p>{readOnly ? "No sets were recorded for this lift." : "No sets yet. Add the first one under New set."}</p>
+        <p>{readOnly ? "No sets were recorded in this session." : "No sets yet. Add the first one under New set."}</p>
       )}
+      {!readOnly && <p className="hint">{RIR_HINT}</p>}
       {!readOnly && lift.sets.length > 0 && (
         <SetActionsToolbar
           selection={selection}
+          busy={busy}
           onCopy={handleCopySets}
           onDelete={handleDeleteSets}
         />
@@ -110,7 +122,6 @@ function LiftSetList({ lift, readOnly = false, results, exercises, muscleGroups,
             exercises={exercises}
             muscleGroups={muscleGroups}
             onChanged={onChanged}
-            onError={onError}
           />
         </NewSetBlock>
       )}

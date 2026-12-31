@@ -1,60 +1,71 @@
 // Profile page: the coach's name, exporting everything, and deleting the account.
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { signOut } from "aws-amplify/auth";
 import { deleteMyAccount, exportMyData, getMe, updateMe } from "../api.js";
+import LoadError from "../components/LoadError.jsx";
+import SavedNote from "../components/SavedNote.jsx";
 import { downloadJson } from "../formHelpers.js";
+import { useUnsaved } from "../unsaved.js";
+import { useAction } from "../useAction.js";
+import { usePageTitle } from "../usePageTitle.js";
 
 /** What has to be typed to delete the account. The backend asks for the same word. */
 const CONFIRM_WORD = "DELETE";
 
 function Profile() {
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [downloadError, setDownloadError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const saving = useAction(setSaveError);
+  const downloading = useAction(setDownloadError);
+  // The names as last saved.
+  const [stored, setStored] = useState({ first: "", last: "" });
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const changed = firstName !== stored.first || lastName !== stored.last;
+  useUnsaved(changed);
+  usePageTitle("Profile");
+
+  /** @param {import("../types.js").Coach} coach */
+  const show = useCallback((coach) => {
+    const names = { first: coach.first_name ?? "", last: coach.last_name ?? "" };
+    setStored(names);
+    setFirstName(names.first);
+    setLastName(names.last);
+  }, []);
+
+  const load = useCallback(async () => {
+    setLoadError("");
+    try {
+      show(await getMe());
+    } catch (err) {
+      setLoadError(err.message);
+    }
+    setLoading(false);
+  }, [show]);
 
   useEffect(() => {
-    async function load() {
-      try {
-        const coach = await getMe();
-        setFirstName(coach.first_name ?? "");
-        setLastName(coach.last_name ?? "");
-      } catch (err) {
-        setError(err.message);
-      }
-      setLoading(false);
-    }
     load();
-  }, []);
+  }, [load]);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError("");
-    setSaved(false);
-    try {
-      const coach = await updateMe({
-        first_name: firstName.trim() || null,
-        last_name: lastName.trim() || null,
-      });
-      setFirstName(coach.first_name ?? "");
-      setLastName(coach.last_name ?? "");
-      setSaved(true);
-    } catch (err) {
-      setError(err.message);
-    }
+    const worked = await saving.run(async () => {
+      show(await updateMe({ first_name: firstName.trim() || null, last_name: lastName.trim() || null }));
+    });
+    setSaved(worked);
   }
 
   async function handleDownload() {
-    setError("");
-    try {
-      downloadJson(await exportMyData(), "wield-steel-data.json");
-    } catch (err) {
-      setError(err.message);
-    }
+    setDownloaded(false);
+    setDownloaded(await downloading.run(async () => downloadJson(await exportMyData(), "wield-steel-data.json")));
   }
 
   // Deletes the account, then signs out here. The sign-in is already gone on the server,
@@ -81,11 +92,19 @@ function Profile() {
     return <p className="state">Loading…</p>;
   }
 
+  // Without the names there is nothing to edit: saving blank boxes would erase them.
+  if (loadError) {
+    return (
+      <div>
+        <h1>Profile</h1>
+        <LoadError message={loadError} onRetry={() => { setLoading(true); load(); }} />
+      </div>
+    );
+  }
+
   return (
     <div>
       <h1>Profile</h1>
-      {error && <p className="state state--error" role="alert">{error}</p>}
-      {saved && <p className="success">Saved.</p>}
 
       <form onSubmit={handleSubmit}>
         <label>
@@ -96,7 +115,11 @@ function Profile() {
           Last name
           <input value={lastName} onChange={(e) => setLastName(e.target.value)} />
         </label>
-        <button type="submit">Save</button>
+        {saveError && <p className="field-error" role="alert">{saveError}</p>}
+        <div className="button-row">
+          <button type="submit" disabled={saving.busy}>{saving.busy ? "Saving…" : "Save name"}</button>
+          <SavedNote show={saved && !changed} />
+        </div>
       </form>
 
       <h2>Your data</h2>
@@ -104,7 +127,13 @@ function Profile() {
         Download everything you hold here: every athlete with their sessions and your notes, your
         programs and your groups.
       </p>
-      <button type="button" onClick={handleDownload}>Download all data</button>
+      {downloadError && <p className="field-error" role="alert">{downloadError}</p>}
+      <div className="button-row">
+        <button type="button" disabled={downloading.busy} onClick={handleDownload}>
+          {downloading.busy ? "Preparing…" : "Download all data"}
+        </button>
+        <SavedNote show={downloaded}>Downloaded</SavedNote>
+      </div>
 
       <h2>Delete my account</h2>
       <p>
@@ -119,6 +148,7 @@ function Profile() {
         <button type="submit" className="danger" disabled={deleting || confirmText.trim() !== CONFIRM_WORD}>
           {deleting ? "Deleting…" : "Delete my account"}
         </button>
+        {error && <p className="field-error" role="alert">{error}</p>}
       </form>
     </div>
   );

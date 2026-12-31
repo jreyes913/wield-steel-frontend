@@ -32,7 +32,7 @@ function SetsSummary({ sets, exercises }) {
     `Fatigue score ${summary.fatigueScore === null ? "–" : formatNumber(summary.fatigueScore)}`,
   ];
   if (summary.complexityCounts.length > 0) {
-    parts.push(summary.complexityCounts.map(({ level, count }) => `${count} ${level}`).join(", "));
+    parts.push(`Complexity: ${summary.complexityCounts.map(({ level, count }) => `${count} ${level.toLowerCase()}`).join(", ")}`);
   }
 
   // Say what was left out, so a partial average is not mistaken for the whole day.

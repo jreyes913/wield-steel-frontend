@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { getAthletePrograms, applyProgramDay } from "../api.js";
 import ProgramDaySelect from "./ProgramDaySelect.jsx";
+import { useAction } from "../useAction.js";
 
 /**
  * @param {object} props
@@ -14,6 +15,7 @@ import ProgramDaySelect from "./ProgramDaySelect.jsx";
 function ApplyProgramForm({ lift, onApplied, onError }) {
   const [programs, setPrograms] = useState(/** @type {import("../types.js").AthleteProgram[] | null} */ (null));
   const [dayId, setDayId] = useState("");
+  const { busy, run } = useAction(onError);
 
   useEffect(() => {
     async function loadPrograms() {
@@ -26,14 +28,12 @@ function ApplyProgramForm({ lift, onApplied, onError }) {
     loadPrograms();
   }, [lift.athlete_id, onError]);
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
-    try {
+    run(async () => {
       onApplied(await applyProgramDay(lift.id, Number(dayId)));
       setDayId("");
-    } catch (err) {
-      onError(err.message);
-    }
+    });
   }
 
   // Once a day is applied, only that day can be added again.
@@ -46,20 +46,21 @@ function ApplyProgramForm({ lift, onApplied, onError }) {
 
   return (
     <form onSubmit={handleSubmit} className="card">
-      <h4>Apply a program day</h4>
+      <h4>Add sets from a program</h4>
       {programs !== null && choices.every((program) => program.days.length === 0) ? (
         <p>
           {lift.program_lift_id === null
-            ? "No assigned program has a day yet. Assign one on the Programs page."
-            : "This session already follows a day that is no longer assigned."}
+            ? "This athlete has no program with days in it. Create or assign one on the Programs page."
+            : "This session follows a program day that is no longer assigned to this athlete."}
         </p>
       ) : (
         <>
+          <p>Adds the day&apos;s planned sets after the ones above. Nothing already here changes.</p>
           <label>
             Program day
             <ProgramDaySelect programs={choices} value={dayId} onChange={setDayId} required />
           </label>
-          <button type="submit" className="secondary">Apply</button>
+          <button type="submit" className="secondary" disabled={busy}>{busy ? "Adding…" : "Add these sets"}</button>
         </>
       )}
     </form>

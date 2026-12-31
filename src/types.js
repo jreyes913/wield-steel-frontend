@@ -265,7 +265,7 @@
 
 // ---------- Shared component helpers ----------
 
-/** Tells a page to reload its data after a change. @typedef {() => void} OnChanged */
+/** Tells a page to reload its data after a change. @typedef {() => void | Promise<void>} OnChanged */
 
 /** Shows a message on the page. @typedef {(message: string) => void} OnError */
 

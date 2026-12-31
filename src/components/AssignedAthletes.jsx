@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { getAthletes, getGroups, setProgramAthletes } from "../api.js";
 import AthletePicker from "./AthletePicker.jsx";
 import GroupFilter from "./GroupFilter.jsx";
+import SavedNote from "./SavedNote.jsx";
+import { useUnsaved } from "../unsaved.js";
+import { useAction } from "../useAction.js";
 
 /**
  * @param {object} props
@@ -18,7 +21,8 @@ function AssignedAthletes({ programId, assigned }) {
   const [chosen, setChosen] = useState(assigned);
   const [saved, setSaved] = useState(assigned);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const { busy, run } = useAction(setError);
 
   useEffect(() => {
     async function load() {
@@ -34,26 +38,23 @@ function AssignedAthletes({ programId, assigned }) {
   }, []);
 
   async function handleSave() {
-    setError("");
-    setBusy(true);
-    try {
-      await setProgramAthletes(programId, chosen);
+    if (await run(() => setProgramAthletes(programId, chosen))) {
       setSaved(chosen);
-    } catch (err) {
-      setError(err.message);
+      setJustSaved(true);
     }
-    setBusy(false);
   }
 
   const group = groups.find((g) => String(g.id) === groupId);
   const listed = (athletes ?? []).filter((athlete) => !group || group.athlete_ids.includes(athlete.id));
   const changed = chosen.length !== saved.length || chosen.some((id) => !saved.includes(id));
+  useUnsaved(changed);
 
   return (
     <section className="card">
       <h4>Assigned athletes</h4>
-      {error && <p className="state state--error" role="alert">{error}</p>}
-      <p>{saved.length} assigned.</p>
+      <p>
+        Tick who follows this program, then save. {saved.length === 0 ? "Nobody is assigned yet." : `${saved.length} assigned.`}
+      </p>
       {athletes === null && !error && <p className="state">Loading…</p>}
       {athletes !== null && (
         <>
@@ -62,13 +63,15 @@ function AssignedAthletes({ programId, assigned }) {
           </form>
           <AthletePicker athletes={listed} chosen={chosen} onChange={setChosen} />
           <div className="button-row">
-            <button type="button" className="primary" disabled={!changed || busy} onClick={handleSave}>
+            <button type="button" className="secondary" disabled={!changed || busy} onClick={handleSave}>
               {busy ? "Saving…" : "Save assignments"}
             </button>
+            <SavedNote show={justSaved && !changed} />
             {changed && <span className="muted">Not saved</span>}
           </div>
         </>
       )}
+      {error && <p className="field-error" role="alert">{error}</p>}
     </section>
   );
 }

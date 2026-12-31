@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { createLift } from "../api.js";
 import ProgramDaySelect from "./ProgramDaySelect.jsx";
 import { parseEntry, todayAsDateString } from "../formHelpers.js";
+import { clearUnsaved, confirmLeave } from "../unsaved.js";
 
 /**
  * @param {object} props
@@ -24,9 +25,11 @@ function LogSession({ athleteId, programs }) {
     event.preventDefault();
     const weight = parseEntry(bodyWeight, true);
     if (weight === undefined) {
-      setError("Body weight must be a whole number.");
+      setError("Body weight must be a whole number, such as 180.");
       return;
     }
+    // Starting leaves this page, so ask about an unsaved note first, not after it is created.
+    if (busy || !confirmLeave()) return;
     setError("");
     setBusy(true);
     try {
@@ -35,6 +38,7 @@ function LogSession({ athleteId, programs }) {
         body_weight: weight,
         program_day_id: dayId === "" ? null : Number(dayId),
       });
+      clearUnsaved();
       navigate(`/athletes/${athleteId}/lifts/${lift.id}`);
     } catch (err) {
       setError(err.message);
@@ -45,14 +49,13 @@ function LogSession({ athleteId, programs }) {
   return (
     <form onSubmit={handleSubmit} className="card log-session">
       <h4>Log a session</h4>
-      {error && <p className="state state--error" role="alert">{error}</p>}
       <label>
         Date
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
       </label>
       <label>
-        Body weight (optional)
-        <input inputMode="numeric" autoComplete="off" value={bodyWeight} onChange={(e) => setBodyWeight(e.target.value)} />
+        Body weight (whole number, optional)
+        <input inputMode="numeric" autoComplete="off" value={bodyWeight} onChange={(e) => { setError(""); setBodyWeight(e.target.value); }} />
       </label>
       {programs.some((program) => program.days.length > 0) && (
         <label>
@@ -60,7 +63,8 @@ function LogSession({ athleteId, programs }) {
           <ProgramDaySelect programs={programs} value={dayId} onChange={setDayId} />
         </label>
       )}
-      <button type="submit" disabled={busy}>{busy ? "Starting…" : "Log a session"}</button>
+      {error && <p className="field-error" role="alert">{error}</p>}
+      <button type="submit" disabled={busy}>{busy ? "Starting…" : "Start session"}</button>
     </form>
   );
 }

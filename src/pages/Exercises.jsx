@@ -4,12 +4,15 @@
 import { useEffect, useState } from "react";
 import { getExercises, getMuscleGroups } from "../api.js";
 import { COMPLEXITY, DIFFICULTY } from "../glossary.js";
+import LoadError from "../components/LoadError.jsx";
+import { usePageTitle } from "../usePageTitle.js";
 import { MAX_DIFFICULTY } from "../exerciseInfo.js";
 
 /** @typedef {import("../types.js").Exercise} Exercise */
 /** @typedef {import("../types.js").MuscleGroup} MuscleGroup */
 
 function Exercises() {
+  usePageTitle("Exercises");
   const [exercises, setExercises] = useState(/** @type {Exercise[]} */ ([]));
   const [muscleGroups, setMuscleGroups] = useState(/** @type {MuscleGroup[]} */ ([]));
   const [loading, setLoading] = useState(true);
@@ -37,7 +40,7 @@ function Exercises() {
   return (
     <div>
       <h1>Exercises</h1>
-      {error && <p className="state state--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} onRetry={() => { setLoading(true); loadExercises(); }} />}
 
       <dl className="card glossary">
         {[DIFFICULTY, COMPLEXITY].map(({ term, meaning }) => (

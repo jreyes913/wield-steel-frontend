@@ -1,7 +1,7 @@
 // Navigation bar shown on every page once the coach is signed in.
 
 import { NavLink, useLocation } from "react-router-dom";
-import { hasUnsaved, LEAVE_MESSAGE } from "../unsaved.js";
+import { confirmLeave } from "../unsaved.js";
 
 /** @param {{ signOut?: () => void }} props  signOut comes from the Authenticator in App.jsx. */
 function NavBar({ signOut }) {
@@ -10,7 +10,7 @@ function NavBar({ signOut }) {
   const inAthletes = pathname === "/" || pathname.startsWith("/athletes");
 
   function handleSignOut() {
-    if (!hasUnsaved() || window.confirm(LEAVE_MESSAGE)) signOut?.();
+    if (confirmLeave()) signOut?.();
   }
 
   return (

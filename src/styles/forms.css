@@ -60,6 +60,22 @@
   cursor: not-allowed;
 }
 
+/* What is wrong with a form, just above its button. */
+.field-error {
+  margin: 0 0 var(--space-3);
+
+  color: var(--color-danger);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+/* A short explanation where a term or a choice is first met. */
+.hint {
+  margin-bottom: var(--space-3);
+
+  font-size: var(--text-small);
+}
+
 /* =========================================================
    Inline Forms
    ========================================================= */

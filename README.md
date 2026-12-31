@@ -18,7 +18,8 @@ account, and see their progress only when the coach shows them the progress repo
 4. Open **http://localhost:5173**. It must be exactly this address: the backend's
    CORS settings only allow it, and `vite.config.js` refuses to switch ports.
 
-Other commands: `npm run build` (production build), `npm run lint`.
+Other commands: `npm run build` (production build), `npm run lint`, `npm test` (Node's own test
+runner, for the rules that need no browser).
 
 ## Where the API lives
 
@@ -52,13 +53,17 @@ src/
   App.jsx             Login wall, coach check, navigation bar and routes. Every page except
                       Athletes is loaded the first time it is opened (see "Bundle size").
   api.js              Every backend call, built on one shared request() helper.
+  errorMessages.js    Rewords failed requests for the coach. Every error passes through it.
   types.js            JSDoc types for the backend's data.
   sessionEntry.js     The rules for logging: what each box starts with, what counts as unsaved,
                       planned against performed.
   useResults.js       The state of a session being logged: typed values, Save set, Save all.
-  unsaved.js          The warning before unsaved entries are lost.
+  unsaved.js          The warning before unsaved entries are lost. Any form: useUnsaved(changed).
+  useAction.js        Runs one change at a time, so a double click can't add something twice.
+  usePageTitle.js     The browser tab's title.
   athleteStats.js     The roster numbers and flags, put into words.
-  programFields.js    The boxes of a planned exercise: reps, RIR, weight or % 1RM.
+  subsetFields.js     The boxes of an exercise being added or edited, and checking them.
+  programFields.js    How a planned exercise's numbers are shown.
   useExercises.js     Loads the exercise list and muscle groups.
   formHelpers.js      Small helpers: parsing typed numbers, dates, JSON downloads.
   setSelection.js     useSetSelection: which sets are ticked in a day's sets.
@@ -87,10 +92,11 @@ src/
                LogSession, KeyNumbers, NotesList
     Sessions:  LiftSetList, LiftSetColumn, LiftSubsetCell, SubsetEntry, NewLiftSet,
                SessionSummary, ApplyProgramForm, ProgramDaySelect, CompareLiftPicker,
-               LiftDatePicker, HistoricalLiftPanel
-    Programs:  ProgramDayCard, ProgramSetColumn, ProgramSubsetCell, NewProgramSet
-    Shared:    SetBlock, SetLead, SetActionsToolbar, SetsSummary, SubsetValues, SubsetFields,
-               NewSetBlock, ExerciseSelect
+               LiftDatePicker, HistoricalLiftPanel, SessionForm
+    Programs:  ProgramDayCard, ProgramSetColumn, ProgramSubsetCell, NewProgramSet,
+               ProgramForm
+    Shared:    SetBlock, SetLead, SetActionsToolbar, SetsSummary, SubsetValues, SubsetForm,
+               NewSetBlock, ExerciseSelect, SavedNote, PageError, LoadError
     Charts:    BodyWeightChart, StrengthChart, DailyMaxChart
   styles/
     index.css         Imports the files below, in the order they apply. Keep that order.
@@ -173,7 +179,7 @@ Take "add an athlete" as an example:
    API Gateway, which checks the token. The Lambda works out which coach is signed in **from the
    token**, so the frontend never sends a coach id.
 5. The Lambda replies with JSON. On failure (`{"error": ...}` or API Gateway's
-   `{"message": ...}`) `request()` throws an `Error` with that message.
+   `{"message": ...}`) `request()` throws an `Error`, reworded by `errorMessages.js`.
 6. The page shows the error, or reloads so the screen shows what was actually saved.
 
 Pages follow the same shape: `loading` and `error` state, a `load()` called from `useEffect`, and

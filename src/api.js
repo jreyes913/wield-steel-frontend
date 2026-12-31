@@ -6,6 +6,7 @@
 // and a sign-in that isn't a coach gets 403.
 
 import { fetchAuthSession } from "aws-amplify/auth";
+import { errorMessage, OFFLINE, SIGNED_OUT } from "./errorMessages.js";
 
 /**
  * @typedef {import("./types.js").Id} Id
@@ -39,7 +40,7 @@ import { fetchAuthSession } from "aws-amplify/auth";
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 // The one place that talks to the network. Returns the parsed JSON on success
-// and throws an Error (with the backend's message) on failure.
+// and throws an Error (worded for the coach by errorMessages.js) on failure.
 // The endpoint functions below say what the JSON holds.
 /**
  * @param {"GET" | "POST" | "PUT" | "DELETE"} method
@@ -49,10 +50,12 @@ const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
  */
 async function request(method, path, body) {
   // fetchAuthSession() refreshes the token for us if it has expired.
-  const session = await fetchAuthSession();
+  const session = await fetchAuthSession().catch((err) => {
+    throw new Error(err?.name === "NetworkError" ? OFFLINE : SIGNED_OUT);
+  });
   const accessToken = session.tokens?.accessToken;
   if (!accessToken) {
-    throw new Error("Not signed in");
+    throw new Error(SIGNED_OUT);
   }
 
   const options = {
@@ -65,14 +68,17 @@ async function request(method, path, body) {
     options.body = JSON.stringify(body);
   }
 
-  const response = await fetch(`${API_URL}${path}`, options);
+  // fetch only throws when no answer came back at all.
+  const response = await fetch(`${API_URL}${path}`, options).catch(() => {
+    throw new Error(OFFLINE);
+  });
 
   // If the body isn't JSON we still want a useful error below, so don't throw here.
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
     // Our backend sends {"error": "..."}; API Gateway's own 401 sends {"message": "..."}.
-    const message = data?.error ?? data?.message ?? `Request failed (${response.status})`;
+    const message = errorMessage(response.status, data?.error ?? data?.message);
     // Keep the status, so a page can tell "not found" from other failures.
     throw Object.assign(new Error(message), { status: response.status });
   }

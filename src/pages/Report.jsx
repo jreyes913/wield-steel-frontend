@@ -2,12 +2,14 @@
 // their charts, recent bests and completion, and deliberately nothing else: no notes,
 // no flags, no other athletes and no app navigation. It doesn't even load notes.
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getAthlete } from "../api.js";
 import BodyWeightChart from "../components/BodyWeightChart.jsx";
 import DailyMaxChart from "../components/DailyMaxChart.jsx";
-import { formatWeight, todayAsDateString } from "../formHelpers.js";
+import LoadError from "../components/LoadError.jsx";
+import { formatDate, formatWeight, todayAsDateString } from "../formHelpers.js";
+import { usePageTitle } from "../usePageTitle.js";
 
 /** How many of the most-trained exercises get a chart. */
 const CHARTED = 3;
@@ -23,24 +25,23 @@ function ReportPage({ id }) {
   const [athlete, setAthlete] = useState(/** @type {import("../types.js").AthleteDetail | null} */ (null));
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function load() {
-      try {
-        setAthlete(await getAthlete(id, todayAsDateString()));
-      } catch (err) {
-        setError(err.message);
-      }
+  usePageTitle(athlete ? `${athlete.name}, progress report` : undefined);
+
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      setAthlete(await getAthlete(id, todayAsDateString()));
+    } catch (err) {
+      setError(err.message);
     }
-    load();
   }, [id]);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
   if (error) {
-    return (
-      <div>
-        <p className="state state--error" role="alert">{error}</p>
-        <Link className="back-link" to="/">Back to athletes</Link>
-      </div>
-    );
+    return <LoadError message={error} onRetry={load} backTo={`/athletes/${id}`} backLabel="Back to the athlete" />;
   }
   if (!athlete) {
     return <p className="state">Loading…</p>;
@@ -56,7 +57,7 @@ function ReportPage({ id }) {
         <button type="button" onClick={() => window.print()}>Print</button>
       </div>
       <h1>{athlete.name}</h1>
-      <p>Progress report · {todayAsDateString()}</p>
+      <p>Progress report · {formatDate(todayAsDateString())}</p>
 
       {completion_pct !== null && (
         <section className="card">
@@ -68,6 +69,7 @@ function ReportPage({ id }) {
 
       <section className="card">
         <h4>Recent bests, last 8 weeks</h4>
+        <p>Estimated 1RM is the most you could probably lift once, worked out from your sets.</p>
         {bests.length === 0 ? (
           <p>No sessions in the last 8 weeks.</p>
         ) : (

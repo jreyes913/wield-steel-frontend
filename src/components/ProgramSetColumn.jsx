@@ -2,14 +2,13 @@
 // exercises stacked in the order they are performed (more than one in a superset). When
 // the toolbar's "Add exercise" is used on this set, an input cell appears at the bottom.
 
-import { useState } from "react";
 import { createProgramSubset } from "../api.js";
 import ProgramSubsetCell from "./ProgramSubsetCell.jsx";
 import SetLead from "./SetLead.jsx";
-import SubsetFields from "./SubsetFields.jsx";
+import SubsetForm from "./SubsetForm.jsx";
 import { nextPosition } from "../formHelpers.js";
-import { useTargetFields } from "../programFields.js";
 import { showCell } from "../showCell.js";
+import { TARGET_FIELDS } from "../subsetFields.js";
 
 /**
  * @param {object} props
@@ -34,33 +33,10 @@ function ProgramSetColumn({
   onChanged,
   onError,
 }) {
-  const [selectedExerciseId, setSelectedExerciseId] = useState("");
-  const fields = useTargetFields();
-
-  async function handleAddExercise() {
-    if (selectedExerciseId === "") {
-      onError("Choose an exercise first.");
-      return;
-    }
-    try {
-      await createProgramSubset(set.id, {
-        exercise_id: Number(selectedExerciseId),
-        position: nextPosition(set.subsets),
-        ...fields.values(),
-      });
-      setSelectedExerciseId("");
-      fields.reset();
-      onDoneAddingExercise();
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
-  }
-
-  function handleCancelAdd() {
-    setSelectedExerciseId("");
-    fields.reset();
+  async function handleAddExercise(values) {
+    await createProgramSubset(set.id, { position: nextPosition(set.subsets), ...values });
     onDoneAddingExercise();
+    await onChanged();
   }
 
   const showAddCell = isAddingExercise;
@@ -90,17 +66,14 @@ function ProgramSetColumn({
 
           {showAddCell && (
             <li className="subset subset--form" ref={showCell}>
-              <SubsetFields
+              <SubsetForm
                 exercises={exercises}
                 muscleGroups={muscleGroups}
-                exerciseId={selectedExerciseId}
-                onExerciseChange={setSelectedExerciseId}
-                numbers={fields.numbers}
+                fields={TARGET_FIELDS}
+                submitLabel="Add exercise"
+                onSubmit={handleAddExercise}
+                onCancel={onDoneAddingExercise}
               />
-              <div className="subset-actions">
-                <button type="button" className="primary" onClick={handleAddExercise}>Add</button>
-                <button type="button" onClick={handleCancelAdd}>Cancel</button>
-              </div>
             </li>
           )}
         </ol>

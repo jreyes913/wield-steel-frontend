@@ -1,10 +1,9 @@
 // The "New set" box under a program day's blocks: one input cell that adds a new set
 // with its first exercise.
 
-import { useState } from "react";
 import { createProgramSet } from "../api.js";
-import SubsetFields from "./SubsetFields.jsx";
-import { useTargetFields } from "../programFields.js";
+import SubsetForm from "./SubsetForm.jsx";
+import { TARGET_FIELDS } from "../subsetFields.js";
 
 /**
  * @param {object} props
@@ -13,34 +12,11 @@ import { useTargetFields } from "../programFields.js";
  * @param {import("../types.js").Exercise[]} props.exercises
  * @param {import("../types.js").MuscleGroup[]} props.muscleGroups
  * @param {import("../types.js").OnChanged} props.onChanged  Reloads the program.
- * @param {import("../types.js").OnError} props.onError  Shows a message on the page.
  */
-function NewProgramSet({ dayId, position, exercises, muscleGroups, onChanged, onError }) {
-  const [selectedExerciseId, setSelectedExerciseId] = useState("");
-  const fields = useTargetFields();
-
-  async function handleAddSet() {
-    if (selectedExerciseId === "") {
-      onError("Choose an exercise first.");
-      return;
-    }
-    try {
-      await createProgramSet(dayId, {
-        position: position,
-        subsets: [
-          {
-            exercise_id: Number(selectedExerciseId),
-            position: 1,
-            ...fields.values(),
-          },
-        ],
-      });
-      setSelectedExerciseId("");
-      fields.reset();
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
+function NewProgramSet({ dayId, position, exercises, muscleGroups, onChanged }) {
+  async function handleAddSet(values) {
+    await createProgramSet(dayId, { position, subsets: [{ position: 1, ...values }] });
+    await onChanged();
   }
 
   return (
@@ -50,16 +26,13 @@ function NewProgramSet({ dayId, position, exercises, muscleGroups, onChanged, on
       </div>
       <div className="subset-list">
         <div className="subset subset--form">
-          <SubsetFields
+          <SubsetForm
             exercises={exercises}
             muscleGroups={muscleGroups}
-            exerciseId={selectedExerciseId}
-            onExerciseChange={setSelectedExerciseId}
-            numbers={fields.numbers}
+            fields={TARGET_FIELDS}
+            submitLabel="Add set"
+            onSubmit={handleAddSet}
           />
-          <div className="subset-actions">
-            <button type="button" className="primary" onClick={handleAddSet}>Add set</button>
-          </div>
         </div>
       </div>
     </div>

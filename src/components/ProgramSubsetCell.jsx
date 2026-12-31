@@ -3,10 +3,12 @@
 
 import { useState } from "react";
 import { updateProgramSubset, deleteProgramSubset } from "../api.js";
-import SubsetFields from "./SubsetFields.jsx";
+import SubsetForm from "./SubsetForm.jsx";
 import SubsetValues from "./SubsetValues.jsx";
-import { targetValues, useTargetFields } from "../programFields.js";
+import { targetValues } from "../programFields.js";
 import { showCell } from "../showCell.js";
+import { TARGET_FIELDS } from "../subsetFields.js";
+import { useAction } from "../useAction.js";
 
 /**
  * @param {object} props
@@ -24,32 +26,20 @@ function ProgramSubsetCell({
   onError,
 }) {
   const [isEditing, setIsEditing] = useState(false);
-  const [selectedExerciseId, setSelectedExerciseId] = useState(String(subset.exercise.id));
-  const fields = useTargetFields(subset);
+  const { busy, run } = useAction(onError);
 
-  async function handleSave() {
-    try {
-      await updateProgramSubset(subset.id, {
-        exercise_id: Number(selectedExerciseId),
-        ...fields.values(),
-      });
-      setIsEditing(false);
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
+  async function handleSave(values) {
+    await updateProgramSubset(subset.id, values);
+    setIsEditing(false);
+    await onChanged();
   }
 
-  async function handleDelete() {
-    if (!window.confirm(`Delete ${subset.exercise.name} from this set?`)) {
-      return;
-    }
-    try {
+  function handleDelete() {
+    if (!window.confirm(`Delete ${subset.exercise.name} from this set? This can't be undone.`)) return;
+    run(async () => {
       await deleteProgramSubset(subset.id);
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
+      await onChanged();
+    });
   }
 
   if (!isEditing) {
@@ -59,7 +49,7 @@ function ProgramSubsetCell({
         <SubsetValues values={targetValues(subset)} />
         <div className="subset-actions">
           <button type="button" onClick={() => setIsEditing(true)}>Edit</button>
-          <button type="button" className="danger" onClick={handleDelete}>Delete</button>
+          <button type="button" className="danger" disabled={busy} onClick={handleDelete}>Delete</button>
         </div>
       </li>
     );
@@ -67,17 +57,15 @@ function ProgramSubsetCell({
 
   return (
     <li className="subset subset--form" ref={showCell}>
-      <SubsetFields
+      <SubsetForm
         exercises={exercises}
         muscleGroups={muscleGroups}
-        exerciseId={selectedExerciseId}
-        onExerciseChange={setSelectedExerciseId}
-        numbers={fields.numbers}
+        fields={TARGET_FIELDS}
+        subset={subset}
+        submitLabel="Save"
+        onSubmit={handleSave}
+        onCancel={() => setIsEditing(false)}
       />
-      <div className="subset-actions">
-        <button type="button" className="primary" onClick={handleSave}>Save</button>
-        <button type="button" onClick={() => setIsEditing(false)}>Cancel</button>
-      </div>
     </li>
   );
 }

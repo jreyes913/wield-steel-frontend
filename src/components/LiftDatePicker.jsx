@@ -4,7 +4,7 @@
 // built by hand (never toISOString) so the user's time zone can't shift a day.
 
 import { useState } from "react";
-import { todayAsDateString } from "../formHelpers.js";
+import { formatDate, todayAsDateString } from "../formHelpers.js";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -73,7 +73,7 @@ function LiftDatePicker({ availableDates, selectedDate, onSelect }) {
           className="calendar-nav"
           onClick={() => setVisibleMonth(previousMonth)}
           disabled={previousMonth === undefined}
-          aria-label="Previous month with lifts"
+          aria-label="Previous month with sessions"
         >
           ‹
         </button>
@@ -83,7 +83,7 @@ function LiftDatePicker({ availableDates, selectedDate, onSelect }) {
           className="calendar-nav"
           onClick={() => setVisibleMonth(nextMonth)}
           disabled={nextMonth === undefined}
-          aria-label="Next month with lifts"
+          aria-label="Next month with sessions"
         >
           ›
         </button>
@@ -110,7 +110,7 @@ function LiftDatePicker({ availableDates, selectedDate, onSelect }) {
               className={className}
               disabled={!isAvailable}
               aria-pressed={isSelected}
-              aria-label={isAvailable ? `${date}, has a lift` : `${date}, no lift`}
+              aria-label={isAvailable ? `${formatDate(date)}, has a session` : `${formatDate(date)}, no session`}
               onClick={() => onSelect(date)}
             >
               {day}

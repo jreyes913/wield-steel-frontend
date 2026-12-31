@@ -47,3 +47,14 @@
 [data-amplify-authenticator] a:hover {
   color: var(--color-brand-hover);
 }
+
+.signin-header {
+  padding-bottom: var(--space-5);
+
+  text-align: center;
+}
+
+.signin-header h1,
+.signin-header p {
+  margin-bottom: var(--space-2);
+}

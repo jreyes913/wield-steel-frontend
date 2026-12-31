@@ -5,6 +5,7 @@ import { Line } from "react-chartjs-2";
 import { getStrengthProgress } from "../api.js";
 import ExerciseSelect from "./ExerciseSelect.jsx";
 import { METRIC_HELP } from "../glossary.js";
+import { formatDate } from "../formHelpers.js";
 import "../chartSetup.js";
 
 /** @typedef {import("../types.js").StrengthProgress} StrengthProgress */
@@ -24,9 +25,10 @@ const METRIC_LABELS = {
  * @param {number} props.athleteId
  * @param {import("../types.js").Exercise[]} props.exercises
  * @param {import("../types.js").MuscleGroup[]} props.muscleGroups
+ * @param {number} [props.mainExerciseId]  Shown first, so the chart doesn't start empty.
  */
-function StrengthChart({ athleteId, exercises, muscleGroups }) {
-  const [selectedExerciseId, setSelectedExerciseId] = useState("");
+function StrengthChart({ athleteId, exercises, muscleGroups, mainExerciseId }) {
+  const [selectedExerciseId, setSelectedExerciseId] = useState(String(mainExerciseId ?? ""));
   const [selectedMetric, setSelectedMetric] = useState("daily_1rm");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -60,10 +62,10 @@ function StrengthChart({ athleteId, exercises, muscleGroups }) {
   // All the others are per set, so they come from `sets`.
   function buildPoints() {
     if (selectedMetric === "daily_1rm") {
-      return strength.days.map((day) => ({ label: day.date, value: day.daily_1rm }));
+      return strength.days.map((day) => ({ label: formatDate(day.date), value: day.daily_1rm }));
     }
     return strength.sets.map((set) => ({
-      label: `${set.date} (set ${set.set_position})`,
+      label: `${formatDate(set.date)} (set ${set.set_position})`,
       value: set[selectedMetric],
     }));
   }
@@ -72,13 +74,14 @@ function StrengthChart({ athleteId, exercises, muscleGroups }) {
     if (loading) {
       return <p className="state">Loading…</p>;
     }
+    if (error) return null;
     if (!strength) {
       return <p className="state">Choose an exercise to see its progress.</p>;
     }
     // A metric is null when no set that day qualified; skip those points.
     const points = buildPoints().filter((point) => point.value !== null);
     if (points.length === 0) {
-      return <p className="state">No data for this metric yet.</p>;
+      return <p className="state">Nothing to chart for this exercise yet. Try another metric, or log sets with reps, RIR and weight.</p>;
     }
     const chartData = {
       labels: points.map((point) => point.label),

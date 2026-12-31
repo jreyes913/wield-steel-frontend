@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { getBodyWeightProgress } from "../api.js";
+import { formatDate } from "../formHelpers.js";
 import "../chartSetup.js";
 
 /** @typedef {import("../types.js").BodyWeightPoint} BodyWeightPoint */
@@ -26,12 +27,8 @@ function BodyWeightChart({ athleteId }) {
     loadPoints();
   }, [athleteId]);
 
-  if (loading) {
-    return <p className="state">Loading…</p>;
-  }
-
   const chartData = {
-    labels: points.map((point) => point.date),
+    labels: points.map((point) => formatDate(point.date)),
     datasets: [
       {
         label: "Body weight",
@@ -44,7 +41,11 @@ function BodyWeightChart({ athleteId }) {
     <div className="chart">
       <h4>Body weight</h4>
       {error && <p className="state state--error" role="alert">{error}</p>}
-      {points.length === 0 ? <p className="state">No body weight logged yet.</p> : <Line data={chartData} />}
+      {loading && <p className="state">Loading…</p>}
+      {!loading && !error && points.length === 0 && (
+        <p className="state">No body weight logged yet. Add it when you start a session.</p>
+      )}
+      {points.length > 0 && <Line data={chartData} />}
     </div>
   );
 }

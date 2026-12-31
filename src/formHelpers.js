@@ -2,15 +2,6 @@
 // Text inputs always hold strings, but the backend wants numbers or null
 // (never empty strings), so every form converts with these before sending.
 
-// "" -> null, "12" -> 12, "12.5" -> 12.5
-/**
- * @param {string} text  What was typed into the input.
- * @returns {number | null}
- */
-export function numberOrNull(text) {
-  return text === "" ? null : Number(text);
-}
-
 // Today as YYYY-MM-DD in the user's local time zone. (toISOString would use UTC,
 // which gives tomorrow's date for evening workouts in the Americas.)
 /** @returns {string} For example "2026-10-31". */
@@ -62,13 +53,28 @@ export function parseEntry(text, whole) {
   return value;
 }
 
-// An ISO timestamp from the backend as YYYY-MM-DD in the user's local time zone.
+// A date for reading, in the user's own style. Built from its parts, because
+// new Date("2026-10-31") would be read as UTC and can show the day before.
+/**
+ * @param {string} dateString  YYYY-MM-DD.
+ * @returns {string}  For example "Oct 31, 2026".
+ */
+export function formatDate(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+// An ISO timestamp from the backend as a date in the user's local time zone.
 /**
  * @param {string} timestamp  For example "2026-11-02T14:03:00+00:00".
- * @returns {string}  For example "2026-11-02".
+ * @returns {string}  For example "Nov 2, 2026".
  */
 export function shortDate(timestamp) {
-  return new Date(timestamp).toLocaleDateString("en-CA");
+  return formatDate(new Date(timestamp).toLocaleDateString("en-CA"));
 }
 
 // Saves a backend export as a JSON file.

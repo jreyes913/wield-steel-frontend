@@ -3,13 +3,13 @@
 // the toolbar's "Add exercise" is used on this set, an input cell appears at the bottom.
 // "Save" in the head stores what was performed in this set.
 
-import { useState } from "react";
 import { createLiftSubset } from "../api.js";
 import LiftSubsetCell from "./LiftSubsetCell.jsx";
 import SetLead from "./SetLead.jsx";
-import SubsetFields from "./SubsetFields.jsx";
-import { numberOrNull, nextPosition } from "../formHelpers.js";
+import SubsetForm from "./SubsetForm.jsx";
+import { nextPosition } from "../formHelpers.js";
 import { showCell } from "../showCell.js";
+import { PERFORMED_FIELDS } from "../subsetFields.js";
 
 /**
  * exercises, muscleGroups, onChanged and onError are only needed when it is editable.
@@ -39,42 +39,10 @@ function LiftSetColumn({
   onChanged,
   onError,
 }) {
-  const [selectedExerciseId, setSelectedExerciseId] = useState("");
-  const [reps, setReps] = useState("");
-  const [rir, setRir] = useState("");
-  const [weight, setWeight] = useState("");
-
-  function resetNewExercise() {
-    setSelectedExerciseId("");
-    setReps("");
-    setRir("");
-    setWeight("");
-  }
-
-  async function handleAddExercise() {
-    if (selectedExerciseId === "") {
-      onError("Choose an exercise first.");
-      return;
-    }
-    try {
-      await createLiftSubset(set.id, {
-        exercise_id: Number(selectedExerciseId),
-        position: nextPosition(set.subsets),
-        reps: numberOrNull(reps),
-        rir: numberOrNull(rir),
-        weight: numberOrNull(weight),
-      });
-      resetNewExercise();
-      onDoneAddingExercise();
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
-  }
-
-  function handleCancelAdd() {
-    resetNewExercise();
+  async function handleAddExercise(values) {
+    await createLiftSubset(set.id, { position: nextPosition(set.subsets), ...values });
     onDoneAddingExercise();
+    await onChanged();
   }
 
   const showAddCell = !readOnly && isAddingExercise;
@@ -121,21 +89,14 @@ function LiftSetColumn({
 
           {showAddCell && (
             <li className="subset subset--form" ref={showCell}>
-              <SubsetFields
+              <SubsetForm
                 exercises={exercises}
                 muscleGroups={muscleGroups}
-                exerciseId={selectedExerciseId}
-                onExerciseChange={setSelectedExerciseId}
-                numbers={[
-                  { label: "Reps", step: "1", value: reps, onChange: setReps },
-                  { label: "RIR", step: "1", value: rir, onChange: setRir },
-                  { label: "Weight", step: "any", value: weight, onChange: setWeight },
-                ]}
+                fields={PERFORMED_FIELDS}
+                submitLabel="Add exercise"
+                onSubmit={handleAddExercise}
+                onCancel={onDoneAddingExercise}
               />
-              <div className="subset-actions">
-                <button type="button" className="primary" onClick={handleAddExercise}>Add</button>
-                <button type="button" onClick={handleCancelAdd}>Cancel</button>
-              </div>
             </li>
           )}
         </ol>

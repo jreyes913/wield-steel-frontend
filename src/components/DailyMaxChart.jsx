@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { getStrengthProgress } from "../api.js";
+import { formatDate } from "../formHelpers.js";
 import "../chartSetup.js";
 
 /**
@@ -33,7 +34,7 @@ function DailyMaxChart({ athleteId, exercise }) {
     return (
       <Line
         data={{
-          labels: days.map((day) => day.date),
+          labels: days.map((day) => formatDate(day.date)),
           datasets: [{ label: `${exercise.name}: estimated 1RM`, data: days.map((day) => day.daily_1rm) }],
         }}
       />

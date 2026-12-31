@@ -15,12 +15,18 @@ import {
 import AthleteForm from "../components/AthleteForm.jsx";
 import BodyWeightChart from "../components/BodyWeightChart.jsx";
 import KeyNumbers from "../components/KeyNumbers.jsx";
+import LoadError from "../components/LoadError.jsx";
 import LogSession from "../components/LogSession.jsx";
 import NotesList from "../components/NotesList.jsx";
+import PageError from "../components/PageError.jsx";
+import SavedNote from "../components/SavedNote.jsx";
 import StrengthChart from "../components/StrengthChart.jsx";
 import { flagReasons } from "../athleteStats.js";
-import { downloadJson, todayAsDateString } from "../formHelpers.js";
+import { downloadJson, formatDate, todayAsDateString } from "../formHelpers.js";
+import { clearUnsaved, confirmLeave } from "../unsaved.js";
+import { useAction } from "../useAction.js";
 import { useExercises } from "../useExercises.js";
+import { usePageTitle } from "../usePageTitle.js";
 
 /** @typedef {import("../types.js").AthleteDetail} AthleteDetail */
 /** @typedef {import("../types.js").LiftSummary} LiftSummary */
@@ -43,6 +49,10 @@ function AthletePage({ id }) {
   const [isEditing, setIsEditing] = useState(false);
   const [confirmName, setConfirmName] = useState("");
   const [deleting, setDeleting] = useState(false);
+  // What the last button in the record section did, once it has worked.
+  const [done, setDone] = useState("");
+  const { busy, run } = useAction(setError);
+  usePageTitle(athlete?.name);
   const { exercises, muscleGroups } = useExercises(setError);
 
   const load = useCallback(async () => {
@@ -66,39 +76,33 @@ function AthletePage({ id }) {
     load();
   }, [load]);
 
-  // Runs one change and reports its error on the page.
-  async function change(action) {
-    setError("");
-    try {
-      await action();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
   async function handleEdit(fields) {
     await updateAthlete(id, fields);
     setIsEditing(false);
+    setDone("Saved");
     await load();
   }
 
-  function handleArchive() {
-    change(async () => {
-      await updateAthlete(id, { archived: !athlete.archived });
+  async function handleArchive() {
+    const archived = !athlete.archived;
+    setDone("");
+    const worked = await run(async () => {
+      await updateAthlete(id, { archived });
       await load();
     });
+    if (worked) {
+      setDone(archived ? "Archived. Nothing was deleted; press Unarchive to bring them back." : "Back on the Athletes list");
+    }
   }
 
-  function handleExport() {
-    change(async () => {
-      const data = await exportAthlete(id);
-      downloadJson(data, `athlete-${id}.json`);
-    });
+  async function handleExport() {
+    setDone("");
+    if (await run(async () => downloadJson(await exportAthlete(id), `athlete-${id}.json`))) setDone("Downloaded");
   }
 
   function handleDeleteLift(lift) {
-    if (!window.confirm(`Delete ${athlete.name}'s session on ${lift.date} and all of its sets?`)) return;
-    change(async () => {
+    if (!window.confirm(`Delete ${athlete.name}'s session on ${formatDate(lift.date)} and all of its sets? This can't be undone.`)) return;
+    run(async () => {
       await deleteLift(lift.id);
       await load();
     });
@@ -106,10 +110,12 @@ function AthletePage({ id }) {
 
   async function handleDelete(event) {
     event.preventDefault();
+    if (deleting || !confirmLeave()) return;
     setError("");
     setDeleting(true);
     try {
       await deleteAthlete(id, confirmName.trim());
+      clearUnsaved();
       navigate("/");
     } catch (err) {
       setError(err.message);
@@ -122,10 +128,12 @@ function AthletePage({ id }) {
   }
   if (!athlete) {
     return (
-      <div>
-        <p className="state state--error" role="alert">{error}</p>
-        <Link className="back-link" to="/">Back to athletes</Link>
-      </div>
+      <LoadError
+        message={error}
+        onRetry={() => { setLoading(true); load(); }}
+        backTo="/"
+        backLabel="Back to athletes"
+      />
     );
   }
 
@@ -138,8 +146,7 @@ function AthletePage({ id }) {
     <div>
       <Link className="back-link" to="/">← All athletes</Link>
       <h1>{athlete.name}</h1>
-      {error && <p className="state state--error" role="alert">{error}</p>}
-      {athlete.archived && <p className="notice">Archived: hidden from the roster.</p>}
+      {athlete.archived && <p className="notice">Archived: hidden from the Athletes list. Nothing was deleted.</p>}
       {reasons.length > 0 && (
         <p className="flags">
           {reasons.map(({ code, text }) => (
@@ -155,25 +162,25 @@ function AthletePage({ id }) {
       </p>
 
       <BodyWeightChart athleteId={id} />
-      <StrengthChart athleteId={id} exercises={exercises} muscleGroups={muscleGroups} />
+      <StrengthChart athleteId={id} exercises={exercises} muscleGroups={muscleGroups} mainExerciseId={athlete.stats.main_exercise?.id} />
 
       <h4>Past sessions</h4>
       {lifts.length === 0 ? (
-        <p className="state">No sessions logged yet.</p>
+        <p className="state">No sessions yet. Start the first one under Log a session, at the top of this page.</p>
       ) : (
         <div className="table-wrap">
           <table className="data-table data-table--compact">
             <thead>
-              <tr><th>Date</th><th>Program day</th><th className="num">Body weight</th><th></th></tr>
+              <tr><th>Date</th><th>Program day</th><th className="num">Body weight</th><th><span className="visually-hidden">Actions</span></th></tr>
             </thead>
             <tbody>
               {lifts.map((lift) => (
                 <tr key={lift.id}>
-                  <td><Link className="row-link" to={`/athletes/${id}/lifts/${lift.id}`}>{lift.date}</Link></td>
+                  <td><Link className="row-link" to={`/athletes/${id}/lifts/${lift.id}`}>{formatDate(lift.date)}</Link></td>
                   <td>{lift.program_day_name ?? "–"}</td>
                   <td className="num">{lift.body_weight ?? "–"}</td>
                   <td className="actions">
-                    <button type="button" className="danger" aria-label={`Delete session on ${lift.date}`} onClick={() => handleDeleteLift(lift)}>
+                    <button type="button" className="danger" aria-label={`Delete session on ${formatDate(lift.date)}`} disabled={busy} onClick={() => handleDeleteLift(lift)}>
                       Delete
                     </button>
                   </td>
@@ -209,16 +216,18 @@ function AthletePage({ id }) {
         ) : (
           <>
             <p>
-              Date of birth {athlete.dob ?? "–"} · Gender {athlete.gender ?? "–"} · Height {athlete.height ?? "–"}
+              Date of birth {athlete.dob ? formatDate(athlete.dob) : "–"} · Gender {athlete.gender ?? "–"} · Height {athlete.height ?? "–"}
             </p>
             <div className="button-row">
-              <button type="button" onClick={() => setIsEditing(true)}>Edit</button>
-              <button type="button" onClick={handleArchive}>{athlete.archived ? "Unarchive" : "Archive"}</button>
-              <button type="button" onClick={handleExport}>Export data</button>
+              <button type="button" onClick={() => { setDone(""); setIsEditing(true); }}>Edit</button>
+              <button type="button" disabled={busy} onClick={handleArchive}>{athlete.archived ? "Unarchive" : "Archive"}</button>
+              <button type="button" disabled={busy} onClick={handleExport}>Download data</button>
             </div>
+            <p><SavedNote show={done !== ""}>{done}</SavedNote></p>
             <p className="muted">
-              The export includes your private notes. Take them out before passing it on if they
-              shouldn&apos;t be seen.
+              Archive hides {athlete.first_name} from the Athletes list and keeps everything; you can undo it
+              any time. The download includes your private notes. Take them out before passing it on
+              if they shouldn&apos;t be seen.
             </p>
           </>
         )}
@@ -228,7 +237,7 @@ function AthletePage({ id }) {
         <h4>Delete {athlete.name}</h4>
         <p>
           Permanently deletes their profile, sessions and notes. Your programs stay. It cannot be
-          undone, so export first, or archive to just hide them.
+          undone, so download their data first, or archive to just hide them.
         </p>
         <form onSubmit={handleDelete}>
           <label>
@@ -240,6 +249,8 @@ function AthletePage({ id }) {
           </button>
         </form>
       </section>
+
+      <PageError message={error} />
     </div>
   );
 }

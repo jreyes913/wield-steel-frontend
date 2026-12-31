@@ -4,7 +4,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { createNote, deleteNote, getNotes, updateNote } from "../api.js";
-import { shortDate } from "../formHelpers.js";
+import { formatDate, shortDate } from "../formHelpers.js";
+import { useUnsaved } from "../unsaved.js";
+import { useAction } from "../useAction.js";
 
 /** @typedef {import("../types.js").Note} Note */
 
@@ -20,13 +22,16 @@ function NotesList({ athleteId, liftId }) {
   // The note being edited, with its text so far.
   const [editing, setEditing] = useState(/** @type {{ id: number, body: string } | null} */ (null));
 
+  const { busy, run } = useAction(setError);
+  const original = notes?.find((note) => note.id === editing?.id);
+  useUnsaved(body.trim() !== "" || (original !== undefined && editing.body !== original.body));
+
   const loadNotes = useCallback(async () => {
     try {
       const all = await getNotes(athleteId);
       setNotes(liftId === undefined ? all : all.filter((note) => note.lift_id === liftId));
     } catch (err) {
       setError(err.message);
-      setNotes([]);
     }
   }, [athleteId, liftId]);
 
@@ -35,17 +40,11 @@ function NotesList({ athleteId, liftId }) {
   }, [loadNotes]);
 
   // Runs one change, then reloads. Returns whether it worked.
-  async function change(action) {
-    setError("");
-    try {
+  const change = (action) =>
+    run(async () => {
       await action();
-    } catch (err) {
-      setError(err.message);
-      return false;
-    }
-    await loadNotes();
-    return true;
-  }
+      await loadNotes();
+    });
 
   async function handleAdd(event) {
     event.preventDefault();
@@ -58,7 +57,7 @@ function NotesList({ athleteId, liftId }) {
   }
 
   function handleDelete(note) {
-    if (window.confirm("Delete this note?")) change(() => deleteNote(note.id));
+    if (window.confirm("Delete this note? This can't be undone.")) change(() => deleteNote(note.id));
   }
 
   return (
@@ -69,17 +68,17 @@ function NotesList({ athleteId, liftId }) {
 
       <form onSubmit={handleAdd} className="note-form">
         <textarea
-          aria-label="New note"
+          aria-label={liftId === undefined ? "New note" : "New note on this session"}
           rows={3}
           maxLength={4000}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           required
         />
-        <button type="submit" className="secondary">Add note</button>
+        <button type="submit" className="secondary" disabled={busy}>{busy ? "Saving…" : "Add note"}</button>
       </form>
 
-      {notes === null && <p className="state">Loading…</p>}
+      {notes === null && !error && <p className="state">Loading…</p>}
       {notes?.length === 0 && <p className="state">No notes yet.</p>}
       <ul className="note-list">
         {notes?.map((note) => (
@@ -89,7 +88,7 @@ function NotesList({ athleteId, liftId }) {
               {liftId === undefined && note.lift_id !== null && (
                 <>
                   {" · "}
-                  <Link to={`/athletes/${athleteId}/lifts/${note.lift_id}`}>Session on {note.lift_date}</Link>
+                  <Link to={`/athletes/${athleteId}/lifts/${note.lift_id}`}>Session on {formatDate(note.lift_date)}</Link>
                 </>
               )}
             </p>
@@ -104,7 +103,7 @@ function NotesList({ athleteId, liftId }) {
                   required
                 />
                 <div className="button-row">
-                  <button type="submit">Save note</button>
+                  <button type="submit" disabled={busy}>Save note</button>
                   <button type="button" onClick={() => setEditing(null)}>Cancel</button>
                 </div>
               </form>
@@ -113,7 +112,7 @@ function NotesList({ athleteId, liftId }) {
                 <p className="note-body">{note.body}</p>
                 <div className="button-row">
                   <button type="button" onClick={() => setEditing({ id: note.id, body: note.body })}>Edit</button>
-                  <button type="button" className="danger" onClick={() => handleDelete(note)}>Delete</button>
+                  <button type="button" className="danger" disabled={busy} onClick={() => handleDelete(note)}>Delete</button>
                 </div>
               </>
             )}

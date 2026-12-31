@@ -51,6 +51,14 @@ export const TERMS = [
   },
 ];
 
+/** Shown above the boxes where RIR is typed. */
+export const RIR_HINT =
+  "RIR is reps in reserve: how many more reps they could have done. 0 means none left.";
+
+/** Shown above a program's days. */
+export const TARGET_HINT =
+  "Give each set a weight or a % 1RM (a share of the most they could lift once), not both. Filling in one empties the other.";
+
 /**
  * What each Strength chart metric means. Keys match the backend's metric names.
  * A set is charted only with weight and reps. A 1RM needs RIR 0–5. Intensity and load also

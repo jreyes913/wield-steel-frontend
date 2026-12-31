@@ -3,6 +3,7 @@
 // error state. The wording lives in glossary.js.
 
 import { Link } from "react-router-dom";
+import { usePageTitle } from "../usePageTitle.js";
 import { EXERCISE_TERMS, METRIC_HELP, ROSTER_TERMS, TERMS } from "../glossary.js";
 
 // Metric name (as in the Strength chart's dropdown) -> its glossary key.
@@ -16,6 +17,7 @@ const METRICS = [
 ];
 
 function GetStarted() {
+  usePageTitle("Get Started");
   return (
     <div>
       <h1>Get Started</h1>
@@ -32,7 +34,7 @@ function GetStarted() {
       <section className="card">
         <h4>Log a session</h4>
         <ol className="steps">
-          <li>Open an athlete and fill in <strong>Log a session</strong>: the date, their body weight if you like, and the program day they are doing.</li>
+          <li>Open an athlete and fill in <strong>Log a session</strong>: the date, their body weight if you like, and the program day they are doing. Then press <strong>Start session</strong>.</li>
           <li>Planned sets arrive filled in with the target reps, RIR and weight (or the weight used last time). <strong>Dashed boxes are not saved yet.</strong> Change what differs, then press <strong>Save</strong> on a set or <strong>Save all</strong>.</li>
           <li>Enter moves to the next box. For a skipped set, empty its reps before saving.</li>
           <li>Without a program, add sets under <strong>New set</strong>. Tick a set to add a second exercise to it, copy it or delete it.</li>
@@ -43,7 +45,7 @@ function GetStarted() {
       <section className="card">
         <h4>Plan with programs</h4>
         <ol className="steps">
-          <li>On <strong>Programs</strong>, create a program, then add days such as Leg day.</li>
+          <li>On <strong>Programs</strong>, create a program. It opens so you can add days such as Leg day.</li>
           <li>Add sets with reps, RIR and either a weight or a % of 1RM.</li>
           <li>Under <strong>Assigned athletes</strong>, tick who follows it and save.</li>
           <li>Changing a program later never changes sessions already logged.</li>
@@ -54,7 +56,7 @@ function GetStarted() {
         <h4>Review and show progress</h4>
         <ol className="steps">
           <li>An athlete&apos;s page has their charts, past sessions and your private notes.</li>
-          <li>On a session, <strong>Compare with a past lift</strong> shows an earlier one of theirs beside it.</li>
+          <li>On a session, <strong>Compare with a past session</strong> shows an earlier one of theirs beside it.</li>
           <li><strong>Progress report</strong> is the page to show or print for the athlete. It has no notes, flags or other athletes.</li>
           <li><strong>Archive</strong> hides an athlete from the roster. <strong>Delete</strong> removes their data for good.</li>
         </ol>
@@ -88,7 +90,7 @@ function GetStarted() {
         <h4>Exercise ratings</h4>
         <p>
           Each exercise can have a Difficulty and a Complexity, shown in every exercise
-          dropdown and listed on the <Link to="/exercises">Exercises</Link> page. Lifts and
+          dropdown and listed on the <Link to="/exercises">Exercises</Link> page. Sessions and
           program days summarise them.
         </p>
         <dl className="glossary">

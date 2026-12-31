@@ -6,7 +6,7 @@
 // out of the first download.
 
 import { lazy, Suspense } from "react";
-import { Routes, Route, Link, Navigate, useMatch } from "react-router-dom";
+import { Routes, Route, Link, Navigate, ScrollRestoration, useMatch } from "react-router-dom";
 import { Authenticator } from "@aws-amplify/ui-react";
 import CoachGate from "./components/CoachGate.jsx";
 import NavBar from "./components/NavBar.jsx";
@@ -14,6 +14,7 @@ import SiteFooter from "./components/SiteFooter.jsx";
 import Athletes from "./pages/Athletes.jsx";
 import Privacy from "./pages/Privacy.jsx";
 import Terms from "./pages/Terms.jsx";
+import { useUnsavedGuard } from "./unsaved.js";
 
 const Athlete = lazy(() => import("./pages/Athlete.jsx"));
 const LiftDetail = lazy(() => import("./pages/LiftDetail.jsx"));
@@ -24,8 +25,17 @@ const ProgramDetail = lazy(() => import("./pages/ProgramDetail.jsx"));
 const Profile = lazy(() => import("./pages/Profile.jsx"));
 const GetStarted = lazy(() => import("./pages/GetStarted.jsx"));
 
-/** Links under the sign-in form, so the legal pages can be read before signing in. */
+/** What the app is, above the sign-in form, and links to the legal pages under it. */
 const signInComponents = {
+  Header() {
+    return (
+      <div className="signin-header">
+        <h1>Wield Steel</h1>
+        <p>For coaches: record your athletes&apos; training and see how they are doing.</p>
+        <p>Your username is in your invitation email.</p>
+      </div>
+    );
+  },
   Footer() {
     return (
       <p className="site-footer">
@@ -39,9 +49,12 @@ const signInComponents = {
 /** The navigation bar and pages. The progress report stands alone, so it can be shown to an athlete. */
 function Pages({ signOut }) {
   const isReport = useMatch("/athletes/:id/report") !== null;
+  useUnsavedGuard();
 
   return (
     <>
+      {/* A new page starts at its top; Back returns to where you were. */}
+      <ScrollRestoration />
       {!isReport && <NavBar signOut={signOut} />}
       <main className="page">
         <Suspense fallback={<p className="state">Loading…</p>}>

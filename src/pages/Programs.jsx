@@ -1,19 +1,27 @@
 // Programs page: lists the coach's programs, creates new ones, and deletes them.
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getPrograms, createProgram, deleteProgram } from "../api.js";
+import LoadError from "../components/LoadError.jsx";
+import PageError from "../components/PageError.jsx";
+import ProgramForm from "../components/ProgramForm.jsx";
+import { formatDate } from "../formHelpers.js";
+import { clearUnsaved } from "../unsaved.js";
+import { useAction } from "../useAction.js";
+import { usePageTitle } from "../usePageTitle.js";
 
 /** @typedef {import("../types.js").ProgramSummary} ProgramSummary */
 
 function Programs() {
-  const [programs, setPrograms] = useState(/** @type {ProgramSummary[]} */ ([]));
+  const navigate = useNavigate();
+  usePageTitle("Programs");
+  // Null until they have loaded.
+  const [programs, setPrograms] = useState(/** @type {ProgramSummary[] | null} */ (null));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [name, setName] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const { busy, run } = useAction(setError);
 
   async function loadPrograms() {
     setError("");
@@ -29,66 +37,48 @@ function Programs() {
     loadPrograms();
   }, []);
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setError("");
-    try {
-      // Dates are optional; the backend wants null, not an empty string.
-      await createProgram({
-        name: name,
-        start_date: startDate === "" ? null : startDate,
-        end_date: endDate === "" ? null : endDate,
-      });
-      setName("");
-      setStartDate("");
-      setEndDate("");
-      await loadPrograms();
-    } catch (err) {
-      setError(err.message);
-    }
+  // Goes straight to the new program, where its days are added.
+  async function handleCreate(fields) {
+    const program = await createProgram(fields);
+    clearUnsaved();
+    navigate(`/programs/${program.id}`);
   }
 
-  async function handleDelete(program) {
+  function handleDelete(program) {
     // The backend deletes the program's days, sets and subsets too.
-    if (!window.confirm(`Delete "${program.name}" and everything in it?`)) {
+    if (!window.confirm(`Delete "${program.name}" with all its days and sets? This can't be undone. Sessions already logged from it stay.`)) {
       return;
     }
-    setError("");
-    try {
+    run(async () => {
       await deleteProgram(program.id);
       await loadPrograms();
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
 
   if (loading) {
     return <p className="state">Loading…</p>;
   }
 
+  if (programs === null) {
+    return (
+      <div>
+        <h1>Programs</h1>
+        <LoadError message={error} onRetry={() => { setLoading(true); loadPrograms(); }} />
+      </div>
+    );
+  }
+
   return (
     <div>
       <h1>Programs</h1>
-      {error && <p className="state state--error" role="alert">{error}</p>}
 
-      <form onSubmit={handleSubmit} className="card">
+      <section className="card">
         <h4>New program</h4>
-        <label>
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} required />
-        </label>
-        <label>
-          Start date (optional)
-          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        </label>
-        <label>
-          End date (optional)
-          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-        </label>
-        <button type="submit">Add program</button>
-      </form>
+        <p>A program is a plan made of days, such as Leg day. You add the days next.</p>
+        <ProgramForm submitLabel="Create program" onSubmit={handleCreate} />
+      </section>
 
-      {!error && programs.length === 0 && <p className="state">No programs yet. Use New program above to start one.</p>}
+      {programs.length === 0 && <p className="state">No programs yet. Name one above to start.</p>}
       {programs.length > 0 && (
         <div className="table-wrap">
           <table className="data-table">
@@ -98,18 +88,18 @@ function Programs() {
                 <th className="num">Athletes</th>
                 <th>Start</th>
                 <th>End</th>
-                <th></th>
+                <th><span className="visually-hidden">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {programs.map((program) => (
                 <tr key={program.id}>
-                  <td><Link to={`/programs/${program.id}`}>{program.name}</Link></td>
+                  <td><Link className="row-link" to={`/programs/${program.id}`}>{program.name}</Link></td>
                   <td className="num">{program.athlete_ids.length}</td>
-                  <td>{program.start_date ?? "–"}</td>
-                  <td>{program.end_date ?? "–"}</td>
+                  <td className="date">{program.start_date ? formatDate(program.start_date) : "–"}</td>
+                  <td className="date">{program.end_date ? formatDate(program.end_date) : "–"}</td>
                   <td className="actions">
-                    <button type="button" className="danger" onClick={() => handleDelete(program)}>
+                    <button type="button" className="danger" aria-label={`Delete ${program.name}`} disabled={busy} onClick={() => handleDelete(program)}>
                       Delete
                     </button>
                   </td>
@@ -119,6 +109,8 @@ function Programs() {
           </table>
         </div>
       )}
+
+      <PageError message={error} />
     </div>
   );
 }

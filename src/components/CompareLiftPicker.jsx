@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { getAthleteLifts } from "../api.js";
+import { formatDate } from "../formHelpers.js";
 import LiftDatePicker from "./LiftDatePicker.jsx";
 
 /** @typedef {import("../types.js").LiftSummary} LiftSummary */
@@ -36,7 +37,7 @@ function CompareLiftPicker({ currentLift, selectedLiftId, onPick, onCancel, onEr
   if (lifts === null) {
     return (
       <div className="card">
-        <p className="state">Loading past lifts…</p>
+        <p className="state">Loading past sessions…</p>
       </div>
     );
   }
@@ -62,13 +63,13 @@ function CompareLiftPicker({ currentLift, selectedLiftId, onPick, onCancel, onEr
 
   return (
     <div className="card compare-picker">
-      <h4>Compare with a past lift</h4>
+      <h4>Compare with a past session</h4>
       {pastLifts.length === 0 ? (
-        <p>There are no earlier lifts to compare with yet.</p>
+        <p>There are no earlier sessions to compare with yet.</p>
       ) : (
         <>
           <p className="compare-picker-hint">
-            Highlighted dates have a lift recorded. Greyed-out dates have none.
+            Pick a highlighted date. Greyed-out dates have no session.
           </p>
           <LiftDatePicker
             availableDates={pastLifts.map((lift) => lift.date)}
@@ -80,10 +81,10 @@ function CompareLiftPicker({ currentLift, selectedLiftId, onPick, onCancel, onEr
 
       {liftsOnChosenDate.length > 1 && (
         <div className="compare-picker-choices">
-          <p>{liftsOnChosenDate.length} lifts were recorded on {dateWithSeveralLifts}. Which one?</p>
+          <p>There are {liftsOnChosenDate.length} sessions on {formatDate(dateWithSeveralLifts)}. Which one?</p>
           {liftsOnChosenDate.map((lift, index) => (
             <button key={lift.id} type="button" onClick={() => onPick(lift.id)}>
-              Lift {index + 1}
+              Session {index + 1}
               {lift.body_weight !== null && lift.body_weight !== undefined
                 ? ` · body weight ${lift.body_weight}`
                 : ""}

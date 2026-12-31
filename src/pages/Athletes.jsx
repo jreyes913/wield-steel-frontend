@@ -8,7 +8,9 @@ import AthleteForm from "../components/AthleteForm.jsx";
 import GroupFilter from "../components/GroupFilter.jsx";
 import ManageGroups from "../components/ManageGroups.jsx";
 import { flagReasons, formatChange } from "../athleteStats.js";
-import { todayAsDateString } from "../formHelpers.js";
+import { formatDate, todayAsDateString } from "../formHelpers.js";
+import { clearUnsaved, confirmLeave } from "../unsaved.js";
+import { usePageTitle } from "../usePageTitle.js";
 
 /** @typedef {import("../types.js").RosterEntry} RosterEntry */
 /** @typedef {import("../types.js").Athlete} Athlete */
@@ -29,8 +31,8 @@ function RosterCard({ entry: { athlete, stats } }) {
           </span>
         )}
         <span className="roster-stats">
-          <span>Last session {stats.last_session ?? "never"}</span>
-          <span>{stats.sessions_7d} in 7 days</span>
+          <span>Last session: {stats.last_session ? formatDate(stats.last_session) : "never"}</span>
+          <span>{stats.sessions_7d} {stats.sessions_7d === 1 ? "session" : "sessions"} in 7 days</span>
           {stats.main_exercise && (
             <span>
               {stats.main_exercise.name}
@@ -46,6 +48,7 @@ function RosterCard({ entry: { athlete, stats } }) {
 
 function Athletes() {
   const navigate = useNavigate();
+  usePageTitle("Athletes");
   const [roster, setRoster] = useState(/** @type {RosterEntry[]} */ ([]));
   const [athletes, setAthletes] = useState(/** @type {Athlete[]} */ ([]));
   const [groups, setGroups] = useState(/** @type {CoachGroup[]} */ ([]));
@@ -83,6 +86,7 @@ function Athletes() {
 
   async function handleAdd(fields) {
     const athlete = await createAthlete(fields);
+    clearUnsaved();
     navigate(`/athletes/${athlete.id}`);
   }
 
@@ -95,7 +99,10 @@ function Athletes() {
   const inGroup = (id) => !group || group.athlete_ids.includes(id);
   const shown = roster.filter((entry) => inGroup(entry.athlete.id));
   const archived = athletes.filter((athlete) => athlete.archived && inGroup(athlete.id));
-  const toggle = (name) => setPanel(panel === name ? "" : name);
+  // Closing or swapping a panel throws away what was typed in it, so it asks first.
+  const toggle = (name) => {
+    if (panel === "" || confirmLeave()) setPanel(panel === name ? "" : name);
+  };
 
   return (
     <div>
@@ -133,7 +140,10 @@ function Athletes() {
       {panel === "groups" && <ManageGroups groups={groups} athletes={athletes} onChanged={loadGroups} />}
 
       {!error && athletes.length === 0 && (
-        <p className="state">No athletes yet. Use Add athlete to start.</p>
+        <p className="state">
+          No athletes yet. Press <strong>Add athlete</strong> to add your first one; a first name is enough.
+          New here? <Link to="/get-started">See how it works</Link>.
+        </p>
       )}
       {athletes.length > 0 && shown.length === 0 && (
         <p className="state">{group ? `No active athletes in ${group.name}.` : "No active athletes."}</p>

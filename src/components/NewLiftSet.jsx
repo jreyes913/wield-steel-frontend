@@ -1,10 +1,9 @@
 // The "New set" box under a lift's blocks: one input cell that adds a new set
 // with its first exercise.
 
-import { useState } from "react";
 import { createLiftSet } from "../api.js";
-import SubsetFields from "./SubsetFields.jsx";
-import { numberOrNull } from "../formHelpers.js";
+import SubsetForm from "./SubsetForm.jsx";
+import { PERFORMED_FIELDS } from "../subsetFields.js";
 
 /**
  * @param {object} props
@@ -13,40 +12,11 @@ import { numberOrNull } from "../formHelpers.js";
  * @param {import("../types.js").Exercise[]} props.exercises
  * @param {import("../types.js").MuscleGroup[]} props.muscleGroups
  * @param {import("../types.js").OnChanged} props.onChanged  Reloads the lift.
- * @param {import("../types.js").OnError} props.onError  Shows a message on the page.
  */
-function NewLiftSet({ liftId, position, exercises, muscleGroups, onChanged, onError }) {
-  const [selectedExerciseId, setSelectedExerciseId] = useState("");
-  const [reps, setReps] = useState("");
-  const [rir, setRir] = useState("");
-  const [weight, setWeight] = useState("");
-
-  async function handleAddSet() {
-    if (selectedExerciseId === "") {
-      onError("Choose an exercise first.");
-      return;
-    }
-    try {
-      await createLiftSet(liftId, {
-        position: position,
-        subsets: [
-          {
-            exercise_id: Number(selectedExerciseId),
-            position: 1,
-            reps: numberOrNull(reps),
-            rir: numberOrNull(rir),
-            weight: numberOrNull(weight),
-          },
-        ],
-      });
-      setSelectedExerciseId("");
-      setReps("");
-      setRir("");
-      setWeight("");
-      onChanged();
-    } catch (err) {
-      onError(err.message);
-    }
+function NewLiftSet({ liftId, position, exercises, muscleGroups, onChanged }) {
+  async function handleAddSet(values) {
+    await createLiftSet(liftId, { position, subsets: [{ position: 1, ...values }] });
+    await onChanged();
   }
 
   return (
@@ -56,20 +26,13 @@ function NewLiftSet({ liftId, position, exercises, muscleGroups, onChanged, onEr
       </div>
       <div className="subset-list">
         <div className="subset subset--form">
-          <SubsetFields
+          <SubsetForm
             exercises={exercises}
             muscleGroups={muscleGroups}
-            exerciseId={selectedExerciseId}
-            onExerciseChange={setSelectedExerciseId}
-            numbers={[
-              { label: "Reps", step: "1", value: reps, onChange: setReps },
-              { label: "RIR", step: "1", value: rir, onChange: setRir },
-              { label: "Weight", step: "any", value: weight, onChange: setWeight },
-            ]}
+            fields={PERFORMED_FIELDS}
+            submitLabel="Add set"
+            onSubmit={handleAddSet}
           />
-          <div className="subset-actions">
-            <button type="button" className="primary" onClick={handleAddSet}>Add set</button>
-          </div>
         </div>
       </div>
     </div>

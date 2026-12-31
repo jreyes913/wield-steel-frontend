@@ -15,6 +15,8 @@ import { entryFor, lastResults, parseValues } from "./sessionEntry.js";
 export function useResults(lift, onSaved, onError) {
   const [edits, setEdits] = useState(/** @type {import("./sessionEntry.js").Edits} */ ({}));
   const [saving, setSaving] = useState(false);
+  // True from a successful save until something is typed again.
+  const [saved, setSaved] = useState(false);
 
   const last = lift ? lastResults(lift) : new Map();
   const entries = new Map();
@@ -29,6 +31,8 @@ export function useResults(lift, onSaved, onError) {
 
   /** @param {number} subsetId @param {import("./sessionEntry.js").Field} field @param {string} value */
   function type(subsetId, field, value) {
+    setSaved(false);
+    onError("");
     setEdits((current) => ({ ...current, [subsetId]: { ...current[subsetId], [field]: value } }));
   }
 
@@ -60,6 +64,7 @@ export function useResults(lift, onSaved, onError) {
         }
         return next;
       });
+      setSaved(true);
     } catch (err) {
       onError(`Not saved: ${err.message}`);
     }
@@ -71,6 +76,7 @@ export function useResults(lift, onSaved, onError) {
     type,
     save,
     saving,
+    saved,
     unsavedCount: unsaved.length,
     needsSaving: unsaved.some((subset) => entries.get(subset.id).needsSaving),
   };

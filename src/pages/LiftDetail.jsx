@@ -3,18 +3,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { getLift, updateLift, deleteLift } from "../api.js";
+import { getLift, deleteLift } from "../api.js";
 import ApplyProgramForm from "../components/ApplyProgramForm.jsx";
 import CompareLiftPicker from "../components/CompareLiftPicker.jsx";
 import HistoricalLiftPanel from "../components/HistoricalLiftPanel.jsx";
 import LiftSetList from "../components/LiftSetList.jsx";
+import LoadError from "../components/LoadError.jsx";
 import NotesList from "../components/NotesList.jsx";
+import SessionForm from "../components/SessionForm.jsx";
 import SessionSummary from "../components/SessionSummary.jsx";
 import SetsSummary from "../components/SetsSummary.jsx";
-import { numberOrNull } from "../formHelpers.js";
+import { formatDate } from "../formHelpers.js";
 import { useExercises } from "../useExercises.js";
+import { usePageTitle } from "../usePageTitle.js";
 import { useResults } from "../useResults.js";
-import { useUnsavedWarning } from "../unsaved.js";
+import { clearUnsaved, useUnsaved } from "../unsaved.js";
 
 /** @typedef {import("../types.js").Lift} Lift */
 
@@ -32,10 +35,6 @@ function Session({ athleteId, liftId }) {
   const [error, setError] = useState("");
   const { exercises, muscleGroups } = useExercises(setError);
 
-  // Fields for the "edit session" form.
-  const [date, setDate] = useState("");
-  const [bodyWeight, setBodyWeight] = useState(/** @type {string | number} */ (""));
-
   // Comparison with a past lift: null, or { liftId, lift } where lift is null while it loads.
   const [isPicking, setIsPicking] = useState(false);
   const [comparison, setComparison] = useState(
@@ -45,17 +44,16 @@ function Session({ athleteId, liftId }) {
   const latestComparisonRequest = useRef(0);
 
   const results = useResults(lift, setLift, setError);
-  const releaseWarning = useUnsavedWarning(results.needsSaving);
+  useUnsaved(results.needsSaving);
+  usePageTitle(lift ? `${lift.athlete.name}, ${formatDate(lift.date)}` : undefined);
 
   const show = useCallback((loaded) => {
     // The address names the athlete too. Never show one athlete's lift under another.
     if (loaded.athlete_id !== athleteId) {
-      setError("Lift not found");
+      setError("We couldn't find that session. It may have been deleted, or the link may be wrong.");
       return;
     }
     setLift(loaded);
-    setDate(loaded.date);
-    setBodyWeight(loaded.body_weight ?? "");
   }, [athleteId]);
 
   // Child components call this after every successful change.
@@ -73,24 +71,14 @@ function Session({ athleteId, liftId }) {
     loadLift();
   }, [loadLift]);
 
-  async function handleSaveLift(event) {
-    event.preventDefault();
-    try {
-      await updateLift(liftId, { date: date, body_weight: numberOrNull(String(bodyWeight)) });
-      await loadLift();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
   async function handleDeleteLift() {
     // The backend deletes all the lift's sets and subsets too.
-    if (!window.confirm(`Delete ${lift.athlete.name}'s session on ${lift.date} and all of its sets?`)) {
+    if (!window.confirm(`Delete ${lift.athlete.name}'s session on ${formatDate(lift.date)} and all of its sets? This can't be undone.`)) {
       return;
     }
     try {
       await deleteLift(liftId);
-      releaseWarning();
+      clearUnsaved();
       navigate(`/athletes/${athleteId}`);
     } catch (err) {
       setError(err.message);
@@ -127,10 +115,12 @@ function Session({ athleteId, liftId }) {
   // The lift failed to load (for example a 404), so there is nothing else to show.
   if (!lift) {
     return (
-      <div>
-        <p className="state state--error" role="alert">{error}</p>
-        <Link className="back-link" to={`/athletes/${athleteId}`}>Back to the athlete</Link>
-      </div>
+      <LoadError
+        message={error}
+        onRetry={() => { setLoading(true); loadLift(); }}
+        backTo={`/athletes/${athleteId}`}
+        backLabel="Back to the athlete"
+      />
     );
   }
 
@@ -139,7 +129,7 @@ function Session({ athleteId, liftId }) {
       <div className="athlete-banner">
         <span className="athlete-banner-name">{lift.athlete.name}</span>
         <span>
-          {lift.date}
+          {formatDate(lift.date)}
           {lift.program_day_name ? ` · ${lift.program_name}: ${lift.program_day_name}` : ""}
         </span>
       </div>
@@ -147,7 +137,7 @@ function Session({ athleteId, liftId }) {
       <div className="lift-toolbar">
         <Link className="back-link" to={`/athletes/${athleteId}`}>← Back to athlete</Link>
         {!isPicking && !comparison && (
-          <button type="button" onClick={() => setIsPicking(true)}>Compare with a past lift</button>
+          <button type="button" onClick={() => setIsPicking(true)}>Compare with a past session</button>
         )}
       </div>
 
@@ -174,7 +164,7 @@ function Session({ athleteId, liftId }) {
 
         <section className="lift-current">
           {/* The banner above already shows this; the heading is for screen readers. */}
-          <h1 className="visually-hidden">{lift.athlete.name}: {lift.date}</h1>
+          <h1 className="visually-hidden">{lift.athlete.name}: {formatDate(lift.date)}</h1>
 
           <SetsSummary sets={lift.sets} exercises={exercises} />
           <LiftSetList
@@ -186,13 +176,17 @@ function Session({ athleteId, liftId }) {
             onError={setError}
           />
 
-          {/* Stays at the bottom of the screen while there is anything to save. */}
-          {(results.unsavedCount > 0 || error) && (
+          {/* Stays at the bottom of the screen while there is anything to save, then says it was. */}
+          {(results.unsavedCount > 0 || results.saved || error) && (
             <div className="save-bar">
               {error && <p className="state state--error" role="alert">{error}</p>}
-              {results.unsavedCount > 0 && (
-                <div className="save-bar-row">
-                  <span>{results.unsavedCount} not saved</span>
+              <div className="save-bar-row">
+                <span role="status">
+                  {results.unsavedCount > 0
+                    ? `${results.unsavedCount} ${results.unsavedCount === 1 ? "exercise" : "exercises"} not saved`
+                    : results.saved && <span className="success">✓ All sets saved</span>}
+                </span>
+                {results.unsavedCount > 0 && (
                   <button
                     type="button"
                     className="primary"
@@ -201,8 +195,8 @@ function Session({ athleteId, liftId }) {
                   >
                     {results.saving ? "Saving…" : "Save all"}
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
 
@@ -210,28 +204,7 @@ function Session({ athleteId, liftId }) {
           <NotesList athleteId={athleteId} liftId={lift.id} />
           <ApplyProgramForm lift={lift} onApplied={show} onError={setError} />
 
-          <form onSubmit={handleSaveLift} className="card">
-            <h4>Edit session</h4>
-            <label>
-              Date
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-            </label>
-            <label>
-              Body weight (whole number, optional)
-              <input
-                type="number"
-                step="1"
-                min="0"
-                inputMode="numeric"
-                value={bodyWeight}
-                onChange={(e) => setBodyWeight(e.target.value)}
-              />
-            </label>
-            <div className="button-row">
-              <button type="submit" className="secondary">Save date and weight</button>
-              <button type="button" className="danger" onClick={handleDeleteLift}>Delete session</button>
-            </div>
-          </form>
+          <SessionForm lift={lift} onChanged={loadLift} onDelete={handleDeleteLift} />
         </section>
       </div>
     </div>

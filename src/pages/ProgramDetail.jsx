@@ -10,37 +10,44 @@ import {
 } from "../api.js";
 import ProgramDayCard from "../components/ProgramDayCard.jsx";
 import AssignedAthletes from "../components/AssignedAthletes.jsx";
+import LoadError from "../components/LoadError.jsx";
+import PageError from "../components/PageError.jsx";
+import ProgramForm from "../components/ProgramForm.jsx";
+import { RIR_HINT, TARGET_HINT } from "../glossary.js";
+import { useUnsaved } from "../unsaved.js";
+import { useAction } from "../useAction.js";
 import { useExercises } from "../useExercises.js";
+import { usePageTitle } from "../usePageTitle.js";
 
 /** @typedef {import("../types.js").Program} Program */
 /** @typedef {import("../types.js").Exercise} Exercise */
 /** @typedef {import("../types.js").MuscleGroup} MuscleGroup */
 
+/** Keyed by the program, so nothing typed for one can show up on another. */
 function ProgramDetail() {
   const { id } = useParams();
+  return <ProgramPage key={id} id={id} />;
+}
+
+/** @param {{ id: string }} props */
+function ProgramPage({ id }) {
 
   const [program, setProgram] = useState(/** @type {Program | null} */ (null));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const { exercises, muscleGroups } = useExercises(setError);
 
-  // Fields for the "edit program" form.
-  const [name, setName] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-
   // Field for the "add day" form.
   const [newDayName, setNewDayName] = useState("");
+  const { busy, run } = useAction(setError);
+  useUnsaved(newDayName.trim() !== "");
+  usePageTitle(program?.name);
 
   // Child components call this after every successful change.
   const loadProgram = useCallback(async () => {
     setError("");
     try {
-      const loadedProgram = await getProgram(id);
-      setProgram(loadedProgram);
-      setName(loadedProgram.name);
-      setStartDate(loadedProgram.start_date ?? "");
-      setEndDate(loadedProgram.end_date ?? "");
+      setProgram(await getProgram(id));
     } catch (err) {
       setError(err.message);
     }
@@ -51,29 +58,18 @@ function ProgramDetail() {
     loadProgram();
   }, [loadProgram]);
 
-  async function handleSaveProgram(event) {
-    event.preventDefault();
-    try {
-      await updateProgram(id, {
-        name: name,
-        start_date: startDate === "" ? null : startDate,
-        end_date: endDate === "" ? null : endDate,
-      });
-      await loadProgram();
-    } catch (err) {
-      setError(err.message);
-    }
+  async function handleSaveProgram(fields) {
+    await updateProgram(id, fields);
+    await loadProgram();
   }
 
   async function handleAddDay(event) {
     event.preventDefault();
-    try {
-      await createProgramDay(id, newDayName);
-      setNewDayName("");
+    const worked = await run(async () => {
+      await createProgramDay(id, newDayName.trim());
       await loadProgram();
-    } catch (err) {
-      setError(err.message);
-    }
+    });
+    if (worked) setNewDayName("");
   }
 
   if (loading) {
@@ -82,10 +78,12 @@ function ProgramDetail() {
   // The program failed to load (for example a 404), so there is nothing else to show.
   if (!program) {
     return (
-      <div>
-        <p className="state state--error" role="alert">{error}</p>
-        <Link className="back-link" to="/programs">Back to programs</Link>
-      </div>
+      <LoadError
+        message={error}
+        onRetry={() => { setLoading(true); loadProgram(); }}
+        backTo="/programs"
+        backLabel="Back to programs"
+      />
     );
   }
 
@@ -93,29 +91,17 @@ function ProgramDetail() {
     <div>
       <Link className="back-link" to="/programs">← All programs</Link>
       <h1>{program.name}</h1>
-      {error && <p className="state state--error" role="alert">{error}</p>}
 
-      <AssignedAthletes key={program.id} programId={program.id} assigned={program.athlete_ids} />
+      <AssignedAthletes programId={program.id} assigned={program.athlete_ids} />
 
-      <form onSubmit={handleSaveProgram} className="card">
-        <h4>Edit program</h4>
-        <label>
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} required />
-        </label>
-        <label>
-          Start date (optional)
-          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        </label>
-        <label>
-          End date (optional)
-          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-        </label>
-        <button type="submit">Save</button>
-      </form>
+      <section className="card">
+        <h4>Name and dates</h4>
+        <ProgramForm program={program} submitLabel="Save name and dates" onSubmit={handleSaveProgram} />
+      </section>
 
       <h4>Days</h4>
-      {program.days.length === 0 && <p className="state">No days yet.</p>}
+      {program.days.length === 0 && <p className="state">No days yet. Add the first one below, such as Leg day, then fill it with sets.</p>}
+      {program.days.length > 0 && <p className="hint">{RIR_HINT} {TARGET_HINT}</p>}
       {program.days.map((day) => (
         <ProgramDayCard
           key={day.id}
@@ -131,10 +117,12 @@ function ProgramDetail() {
         <h4>Add a day</h4>
         <label>
           Day name
-          <input value={newDayName} onChange={(e) => setNewDayName(e.target.value)} required />
+          <input value={newDayName} onChange={(e) => setNewDayName(e.target.value)} maxLength={100} autoComplete="off" required />
         </label>
-        <button type="submit">Add day</button>
+        <button type="submit" disabled={busy}>{busy ? "Adding…" : "Add day"}</button>
       </form>
+
+      <PageError message={error} />
     </div>
   );
 }
