@@ -86,6 +86,13 @@ function ExerciseDialog({ exercises, muscleGroups, value, onPick, onClose }) {
     };
   }, []);
 
+  // The browser ignores focus() on anything behind an open modal dialog, so the dialog is
+  // closed before the parent puts the focus back on the button.
+  function leave(then) {
+    dialog.current.close();
+    then();
+  }
+
   // Up and down move between the search box and the exercises; Tab works too.
   function handleKeyDown(event) {
     const options = [...dialog.current.querySelectorAll(".picker-option")];
@@ -104,10 +111,14 @@ function ExerciseDialog({ exercises, muscleGroups, value, onPick, onClose }) {
       ref={dialog}
       className="picker"
       aria-label="Choose an exercise"
-      // Escape. Closing is done by the parent, which also puts the focus back.
+      // Escape.
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        leave(onClose);
+      }}
+      // The browser can close a dialog without asking first (Escape pressed twice).
+      onClose={() => {
+        if (dialog.current && !dialog.current.open) onClose();
       }}
       onKeyDown={handleKeyDown}
     >
@@ -123,7 +134,7 @@ function ExerciseDialog({ exercises, muscleGroups, value, onPick, onClose }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <button type="button" onClick={onClose}>Close</button>
+        <button type="button" onClick={() => leave(onClose)}>Close</button>
       </div>
       <div className="picker-list">
         <p className="visually-hidden" role="status">
@@ -153,7 +164,7 @@ function ExerciseDialog({ exercises, muscleGroups, value, onPick, onClose }) {
                     type="button"
                     className="picker-option"
                     aria-current={String(exercise.id) === value ? "true" : undefined}
-                    onClick={() => onPick(String(exercise.id))}
+                    onClick={() => leave(() => onPick(String(exercise.id)))}
                   >
                     <span>{exercise.name}</span>
                     <span className="picker-detail">{describeRatings(exercise)}</span>

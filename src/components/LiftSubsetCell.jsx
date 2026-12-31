@@ -40,6 +40,7 @@ function LiftSubsetCell({
   const [isChanging, setIsChanging] = useState(false);
 
   const { busy, run } = useAction(onError);
+  const changeId = `change-exercise-${subset.id}`;
 
   function handleExercise(exerciseId) {
     if (exerciseId === "") return;
@@ -47,6 +48,11 @@ function LiftSubsetCell({
       await updateLiftSubset(subset.id, { exercise_id: Number(exerciseId) });
       setIsChanging(false);
       await onChanged();
+      // The picker's button is gone, and a new exercise can move the set to another block,
+      // so the focus goes to "Change exercise" wherever it now is.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) document.getElementById(changeId)?.focus();
+      });
     });
   }
 
@@ -90,7 +96,7 @@ function LiftSubsetCell({
       )}
       <SubsetEntry subset={subset} setPosition={setPosition} results={results} />
       <div className="subset-actions">
-        <button type="button" onClick={() => setIsChanging(!isChanging)}>
+        <button type="button" id={changeId} onClick={() => setIsChanging(!isChanging)}>
           {isChanging ? "Cancel" : "Change exercise"}
         </button>
         <button type="button" className="danger" disabled={busy} onClick={handleDelete}>Delete</button>
