@@ -3,7 +3,7 @@ import test from "node:test";
 import { errorMessage } from "../src/errorMessages.js";
 import { describeRatings } from "../src/exerciseInfo.js";
 import { searchExercises } from "../src/exerciseSearch.js";
-import { boxValue, formatDate, parseEntry } from "../src/formHelpers.js";
+import { boxValue, daysBefore, formatDate, fromBase64, parseEntry } from "../src/formHelpers.js";
 import { entryFor, parseValues } from "../src/sessionEntry.js";
 import { PERFORMED_FIELDS, readSubset, TARGET_FIELDS } from "../src/subsetFields.js";
 import { currentOffer, dismissUndo, offerUndo, undoLast } from "../src/undo.js";
@@ -133,4 +133,10 @@ test("a converted weight starts a box at 2 decimals, like everywhere else", () =
   assert.equal(boxValue(225), "225");
   assert.equal(boxValue(null), "");
   assert.equal(boxValue(0), "0");
+});
+
+test("an export's bytes and default start date", () => {
+  assert.deepEqual([...fromBase64("UEsDBA==")], [0x50, 0x4b, 0x03, 0x04]);
+  assert.equal(daysBefore("2026-03-01", 1), "2026-02-28");
+  assert.equal(daysBefore("2026-12-31", 89), "2026-10-03");
 });

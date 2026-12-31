@@ -165,7 +165,8 @@ function AthletePage({ id }) {
       <LogSession athleteId={id} programs={programs} />
       <KeyNumbers stats={athlete.stats} />
       <p>
-        <Link className="button-link" to={`/athletes/${id}/report`}>Progress report to show {athlete.first_name}</Link>
+        <Link className="button-link" to={`/athletes/${id}/report`}>Progress report to show {athlete.first_name}</Link>{" "}
+        <Link className="button-link" to={`/export?athlete=${id}`}>Excel training data</Link>
       </p>
 
       <BodyWeightChart athleteId={id} />

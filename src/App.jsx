@@ -20,6 +20,7 @@ import { useUnsavedGuard } from "./unsaved.js";
 const Athlete = lazy(() => import("./pages/Athlete.jsx"));
 const LiftDetail = lazy(() => import("./pages/LiftDetail.jsx"));
 const Report = lazy(() => import("./pages/Report.jsx"));
+const Export = lazy(() => import("./pages/Export.jsx"));
 const Exercises = lazy(() => import("./pages/Exercises.jsx"));
 const Programs = lazy(() => import("./pages/Programs.jsx"));
 const ProgramDetail = lazy(() => import("./pages/ProgramDetail.jsx"));
@@ -82,6 +83,7 @@ function Pages({ signOut }) {
             <Route path="/programs" element={<Programs />} />
             <Route path="/programs/:id" element={<ProgramDetail />} />
             <Route path="/exercises" element={<Exercises />} />
+            <Route path="/export" element={<Export />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/get-started" element={<GetStarted />} />
             {/* Old links, such as to Friends or Progress. */}

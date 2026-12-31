@@ -2,6 +2,7 @@
 // whole list, so anyone ticked outside the filter stays ticked.
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getAthletes, getGroups, setProgramAthletes } from "../api.js";
 import AthletePicker from "./AthletePicker.jsx";
 import GroupFilter from "./GroupFilter.jsx";
@@ -68,6 +69,9 @@ function AssignedAthletes({ programId, assigned }) {
             </button>
             <SavedNote show={justSaved && !changed} />
             {changed && <span className="muted">Not saved</span>}
+            {!changed && saved.length > 0 && (
+              <Link className="button-link" to={`/export?program=${programId}`}>Make Excel sheets</Link>
+            )}
           </div>
         </>
       )}

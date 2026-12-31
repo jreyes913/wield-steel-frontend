@@ -297,3 +297,12 @@ export {};
  * @property {number | number[]} deleted
  * @property {string} undo_id
  */
+
+/**
+ * A file the backend built, as base64.
+ * @typedef {{ filename: string, content_type: string, data: string }} ExportFile
+ */
+
+/** POST /exports/program. missing: % 1RM weights left blank. @typedef {ExportFile & { missing: { athlete: string, exercise: string }[] }} ProgramExport */
+
+/** POST /exports/data. @typedef {ExportFile & { sets: number, athletes: number }} DataExport */

@@ -71,6 +71,15 @@ function GetStarted() {
       </section>
 
       <section className="card">
+        <h4>Get it into Excel</h4>
+        <ol className="steps">
+          <li><strong>Program sheet</strong>, on <Link to="/export">Excel</Link> or a program&apos;s page: a workbook to print or send, one per athlete, with room to write results in. A % 1RM with no estimate is left blank and marked.</li>
+          <li><strong>Training data</strong>, on Excel or an athlete&apos;s page: tables of what was performed, for your own pivot tables and charts. Planned sets that weren&apos;t done are left out.</li>
+          <li>To keep your charts between downloads, build them in a workbook of your own: <strong>Data → Get Data → From Excel Workbook</strong>, pick the download and load its tables. Save later downloads over the same file, then press <strong>Refresh All</strong> (in Excel on Windows or Mac).</li>
+        </ol>
+      </section>
+
+      <section className="card">
         <h4>Undo a delete</h4>
         <p>
           Deleting a set, exercise, session, note, program day, program or group shows
