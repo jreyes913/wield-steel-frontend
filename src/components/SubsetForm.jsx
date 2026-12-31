@@ -5,12 +5,11 @@
 import { useState } from "react";
 import ExerciseSelect from "./ExerciseSelect.jsx";
 import { useUnit } from "../coach.js";
+import { boxValue } from "../formHelpers.js";
 import { withUnit } from "../units.js";
 import { readSubset } from "../subsetFields.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
-
-const asText = (value) => String(value ?? "");
 
 /**
  * @param {object} props
@@ -23,8 +22,8 @@ const asText = (value) => String(value ?? "");
  * @param {() => void} [props.onCancel]
  */
 function SubsetForm({ exercises, muscleGroups, fields, subset, submitLabel, onSubmit, onCancel }) {
-  const start = { exercise: asText(subset?.exercise.id) };
-  for (const { name } of fields) start[name] = asText(subset?.[name]);
+  const start = { exercise: String(subset?.exercise.id ?? "") };
+  for (const { name } of fields) start[name] = boxValue(subset?.[name]);
 
   const unit = useUnit();
   const [typed, setTyped] = useState(start);

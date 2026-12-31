@@ -3,7 +3,7 @@ import test from "node:test";
 import { errorMessage } from "../src/errorMessages.js";
 import { describeRatings } from "../src/exerciseInfo.js";
 import { searchExercises } from "../src/exerciseSearch.js";
-import { formatDate, parseEntry } from "../src/formHelpers.js";
+import { boxValue, formatDate, parseEntry } from "../src/formHelpers.js";
 import { entryFor, parseValues } from "../src/sessionEntry.js";
 import { PERFORMED_FIELDS, readSubset, TARGET_FIELDS } from "../src/subsetFields.js";
 import { currentOffer, dismissUndo, offerUndo, undoLast } from "../src/undo.js";
@@ -126,4 +126,11 @@ test("undo: a failure keeps the offer, success says restored, a new delete repla
   assert.deepEqual([currentOffer().id, currentOffer().status], ["c", "offered"]);
   dismissUndo();
   assert.equal(currentOffer(), null);
+});
+
+test("a converted weight starts a box at 2 decimals, like everywhere else", () => {
+  assert.equal(boxValue(102.0583), "102.06");
+  assert.equal(boxValue(225), "225");
+  assert.equal(boxValue(null), "");
+  assert.equal(boxValue(0), "0");
 });

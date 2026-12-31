@@ -40,6 +40,12 @@ import { errorMessage, OFFLINE, SIGNED_OUT } from "./errorMessages.js";
 // Remove a trailing slash so we can always write paths like "/lifts".
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
+// The unit the screen is showing. It goes with every change, so the backend can refuse one typed
+// before the coach changed unit (in another tab, say) instead of storing kg as lb.
+let screenUnit = null;
+/** @param {import("./types.js").WeightUnit} unit */
+export const setScreenUnit = (unit) => { screenUnit = unit; };
+
 // The one place that talks to the network. Returns the parsed JSON on success
 // and throws an Error (worded for the coach by errorMessages.js) on failure.
 // The endpoint functions below say what the JSON holds.
@@ -66,7 +72,7 @@ async function request(method, path, body) {
   // Only send a body (and its content type) when there is one.
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(body);
+    options.body = JSON.stringify(screenUnit ? { weight_unit: screenUnit, ...body } : body);
   }
 
   // fetch only throws when no answer came back at all.
@@ -117,6 +123,25 @@ export const getMe = () => request("GET", "/me");
  * @returns {Promise<Coach>}
  */
 export const updateMe = (fields) => request("PUT", "/me", fields);
+
+/**
+ * The unit, and how many stored numbers changing it would convert.
+ * @returns {Promise<import("./types.js").UnitCounts>}
+ */
+export const getUnitCounts = () => request("GET", "/me/weight-unit");
+
+/**
+ * Converts every stored weight and height, or with convert false only relabels them
+ * (confirm then repeats `to`). Repeats until the backend has finished.
+ * @param {{ to: "kg" | "lb", convert: boolean, confirm?: string }} change
+ * @returns {Promise<void>}
+ */
+export async function changeWeightUnit(change) {
+  for (;;) {
+    const result = await request("POST", "/me/weight-unit", change);
+    if (result?.done) return;
+  }
+}
 
 /** Everything the coach holds, as the backend's JSON. @returns {Promise<object>} */
 export const exportMyData = () => request("GET", "/me/export");

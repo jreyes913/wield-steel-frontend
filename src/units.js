@@ -1,5 +1,5 @@
-// The coach's unit is only a label: "kg" goes with cm, "lb" with inches. Nothing is ever
-// converted. Until a coach chooses one (null), numbers are shown without a unit.
+// The unit the coach's numbers are stored in: "kg" goes with cm, "lb" with inches. The backend
+// converts them when it changes. Until a coach chooses one (null), numbers have no unit.
 
 import { formatWeight } from "./formHelpers.js";
 

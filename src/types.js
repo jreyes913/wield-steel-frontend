@@ -140,7 +140,13 @@
 
 /**
  * The signed-in coach. weight_unit labels weights; "kg" also means cm, "lb" inches.
- * @typedef {{ id: number, first_name: string | null, last_name: string | null, weight_unit: WeightUnit }} Coach
+ * converting is the unit a change that hasn't finished is going to.
+ * @typedef {{ id: number, first_name: string | null, last_name: string | null, weight_unit: WeightUnit, converting?: WeightUnit }} Coach
+ */
+
+/**
+ * GET /me/weight-unit.
+ * @typedef {{ weight_unit: WeightUnit, weights: number, body_weights: number, heights: number }} UnitCounts
  */
 
 /**

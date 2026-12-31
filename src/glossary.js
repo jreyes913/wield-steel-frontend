@@ -24,7 +24,7 @@ export const TERMS = [
   {
     term: "Weight",
     meaning:
-      "What was lifted, in kg or lb: choose which on Profile. It only labels the numbers; nothing is converted. Decimals are fine.",
+      "What was lifted, in kg or lb: choose which on Profile. Changing it later converts what you have entered. Decimals are fine.",
   },
   {
     term: "RIR (reps in reserve)",
