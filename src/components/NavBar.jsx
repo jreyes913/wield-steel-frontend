@@ -21,6 +21,7 @@ function NavBar({ signOut }) {
         <NavLink to="/" className={inAthletes ? "active" : ""}>Athletes</NavLink>
         <NavLink to="/programs">Programs</NavLink>
         <NavLink to="/exercises">Exercises</NavLink>
+        <NavLink to="/export">Excel</NavLink>
       </div>
       <div className="navbar-group navbar-group--account">
         <NavLink to="/profile">Profile</NavLink>

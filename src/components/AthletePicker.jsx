@@ -6,9 +6,10 @@
  * @param {import("../types.js").Athlete[]} props.athletes
  * @param {number[]} props.chosen
  * @param {(chosen: number[]) => void} props.onChange
+ * @param {boolean} [props.showArchived]  List archived athletes even while unticked.
  */
-function AthletePicker({ athletes, chosen, onChange }) {
-  const listed = athletes.filter((athlete) => !athlete.archived || chosen.includes(athlete.id));
+function AthletePicker({ athletes, chosen, onChange, showArchived = false }) {
+  const listed = athletes.filter((athlete) => showArchived || !athlete.archived || chosen.includes(athlete.id));
   if (listed.length === 0) {
     return <p className="state">No athletes to choose from.</p>;
   }

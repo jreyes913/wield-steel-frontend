@@ -446,6 +446,21 @@ export const updateGroup = (groupId, fields) => request("PUT", `/coach-groups/${
 /** @param {Id} groupId  Deletes the group; its athletes stay. @returns {Promise<Deleted>} */
 export const deleteGroup = (groupId) => request("DELETE", `/coach-groups/${groupId}`);
 
+// ---------- Excel exports ----------
+
+/**
+ * One workbook per athlete; several come as a .zip.
+ * @param {{ program_id: number, athlete_ids: number[], today: string }} fields
+ * @returns {Promise<import("./types.js").ProgramExport>}
+ */
+export const exportProgramWorkbooks = (fields) => request("POST", "/exports/program", fields);
+
+/**
+ * @param {{ athlete_ids: number[], start: string, end: string, today: string }} fields
+ * @returns {Promise<import("./types.js").DataExport>}
+ */
+export const exportTrainingData = (fields) => request("POST", "/exports/data", fields);
+
 // ---------- Undo ----------
 
 /** @param {string} undoId  Puts back what a delete removed. */

@@ -86,6 +86,7 @@ src/
     Programs.jsx      List of programs + form to create one.
     ProgramDetail.jsx One program: assigned athletes, name and dates, days.
     Exercises.jsx     Every exercise with its Difficulty and Complexity (read-only).
+    Export.jsx        Excel: program sheets and training data (ProgramExport, DataExport).
     Profile.jsx       The coach's name and unit (kg or lb, converting on a change); download all data; delete the account.
     GetStarted.jsx    How to use the app and what the words mean.
     Privacy.jsx       Privacy Policy (public, draft). Terms.jsx is the Terms of Service.

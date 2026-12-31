@@ -1,5 +1,5 @@
 /* The navigation bar shown once signed in.
-   Two groups: the coaching pages, then the account. On a phone each is a row of three. */
+   Two groups: the coaching pages, then the account. On a phone each is a row. */
 
 .navbar {
   display: flex;
@@ -103,6 +103,10 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0;
+  }
+
+  .navbar-group--main {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .navbar a,

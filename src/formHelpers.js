@@ -98,3 +98,23 @@ export function downloadJson(data, filename) {
   link.click();
   URL.revokeObjectURL(url);
 }
+
+/** The bytes of a base64 string. @param {string} data */
+export const fromBase64 = (data) => Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+
+/** Saves a file the backend built. @param {import("./types.js").ExportFile} file */
+export function downloadFile({ filename, content_type, data }) {
+  const url = URL.createObjectURL(new Blob([fromBase64(data)], { type: content_type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  // Some browsers start the download after click() returns.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** The date `days` before a YYYY-MM-DD date. @param {string} date @param {number} days */
+export function daysBefore(date, days) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(year, month - 1, day - days).toLocaleDateString("en-CA");
+}
