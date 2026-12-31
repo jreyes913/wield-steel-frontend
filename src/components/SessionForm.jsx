@@ -5,7 +5,7 @@ import SavedNote from "./SavedNote.jsx";
 import UnitHint from "./UnitHint.jsx";
 import { updateLift } from "../api.js";
 import { useUnit } from "../coach.js";
-import { parseEntry } from "../formHelpers.js";
+import { boxValue, parseEntry } from "../formHelpers.js";
 import { withUnit } from "../units.js";
 import { useUnsaved } from "../unsaved.js";
 import { useAction } from "../useAction.js";
@@ -19,12 +19,12 @@ import { useAction } from "../useAction.js";
 function SessionForm({ lift, onChanged, onDelete }) {
   const unit = useUnit();
   const [date, setDate] = useState(lift.date);
-  const [bodyWeight, setBodyWeight] = useState(String(lift.body_weight ?? ""));
+  const [bodyWeight, setBodyWeight] = useState(boxValue(lift.body_weight));
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const { busy, run } = useAction(setError);
 
-  const changed = date !== lift.date || bodyWeight !== String(lift.body_weight ?? "");
+  const changed = date !== lift.date || bodyWeight !== boxValue(lift.body_weight);
   useUnsaved(changed);
 
   async function handleSubmit(event) {
@@ -35,11 +35,12 @@ function SessionForm({ lift, onChanged, onDelete }) {
       return;
     }
     const worked = await run(async () => {
-      await updateLift(lift.id, { date, body_weight: weight });
+      const unchanged = bodyWeight === boxValue(lift.body_weight);
+      await updateLift(lift.id, unchanged ? { date } : { date, body_weight: weight });
       await onChanged();
     });
     if (worked) {
-      setBodyWeight(String(weight ?? ""));
+      setBodyWeight(boxValue(weight));
       setSaved(true);
     }
   }

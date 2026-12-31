@@ -4,6 +4,7 @@ import { useState } from "react";
 import { signOut } from "aws-amplify/auth";
 import { deleteMyAccount, exportMyData, updateMe } from "../api.js";
 import SavedNote from "../components/SavedNote.jsx";
+import WeightUnit from "../components/WeightUnit.jsx";
 import { useCoach } from "../coach.js";
 import { downloadJson } from "../formHelpers.js";
 import { useUnsaved } from "../unsaved.js";
@@ -46,7 +47,8 @@ function Profile() {
       const updated = await updateMe({
         first_name: typed.first.trim() || null,
         last_name: typed.last.trim() || null,
-        weight_unit: /** @type {import("../types.js").WeightUnit} */ (typed.unit || null),
+        // Sent only to set a first unit. Changing it is done below, and converts.
+        ...(!coach.weight_unit && typed.unit && { weight_unit: /** @type {"kg" | "lb"} */ (typed.unit) }),
       });
       setCoach(updated);
       setTyped(asTyped(updated));
@@ -92,25 +94,30 @@ function Profile() {
           Last name
           <input value={typed.last} onChange={(e) => change("last", e.target.value)} />
         </label>
-        <fieldset className="unit-choice">
-          <legend>Weights in</legend>
-          {["kg", "lb"].map((unit) => (
-            <label key={unit} className="pick">
-              <input type="radio" name="weight-unit" checked={typed.unit === unit} onChange={() => change("unit", unit)} />
-              <span>{unit}</span>
-            </label>
-          ))}
-        </fieldset>
-        <p className="hint">
-          Heights follow it: kg means cm, lb means inches. This changes the label only.
-          Numbers you&apos;ve already entered stay as they are.
-        </p>
+        {!coach.weight_unit && (
+          <>
+            <fieldset className="unit-choice">
+              <legend>What are your numbers in?</legend>
+              {["kg", "lb"].map((unit) => (
+                <label key={unit} className="pick">
+                  <input type="radio" name="weight-unit" checked={typed.unit === unit} onChange={() => change("unit", unit)} />
+                  <span>{unit}</span>
+                </label>
+              ))}
+            </fieldset>
+            <p className="hint">
+              Choose the unit you have been typing in. Heights go with it: kg means cm, lb means inches.
+            </p>
+          </>
+        )}
         {saveError && <p className="field-error" role="alert">{saveError}</p>}
         <div className="button-row">
           <button type="submit" disabled={saving.busy}>{saving.busy ? "Saving…" : "Save profile"}</button>
           <SavedNote show={saved && !changed} />
         </div>
       </form>
+
+      {coach.weight_unit && <WeightUnit onDownload={handleDownload} />}
 
       <h2>Your data</h2>
       <p>

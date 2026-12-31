@@ -38,6 +38,14 @@ export function formatWeight(value) {
   return String(Math.round(value * 100) / 100);
 }
 
+// A stored number as a box starts with it. A converted weight is kept to 4 decimals but shown,
+// here as everywhere, to 2.
+/** @param {number | string | null | undefined} value */
+export function boxValue(value) {
+  if (value === null || value === undefined) return "";
+  return typeof value === "number" ? String(Math.round(value * 100) / 100) : value;
+}
+
 // A typed value from a text box with a number keyboard. "" -> null. A comma works as the
 // decimal point. Returns undefined when it isn't a number of the kind asked for.
 /**

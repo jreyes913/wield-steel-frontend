@@ -3,7 +3,8 @@
 // (see coach.js).
 
 import { useEffect, useState } from "react";
-import { getMe } from "../api.js";
+import Converting from "./Converting.jsx";
+import { getMe, setScreenUnit } from "../api.js";
 import { CoachContext } from "../coach.js";
 
 /** @param {{ signOut?: () => void, children: import("react").ReactNode }} props */
@@ -24,6 +25,15 @@ function CoachGate({ signOut, children }) {
     }
     check();
   }, [attempt]);
+
+  useEffect(() => {
+    setScreenUnit(coach?.weight_unit ?? null);
+  }, [coach]);
+
+  // A change of unit that stopped partway is finished before anything is shown.
+  if (state === "ok" && coach?.converting) {
+    return <Converting to={coach.converting} onDone={async () => setCoach(await getMe())} />;
+  }
 
   if (state === "ok") {
     return <CoachContext.Provider value={{ coach, setCoach }}>{children}</CoachContext.Provider>;

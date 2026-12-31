@@ -86,7 +86,7 @@ src/
     Programs.jsx      List of programs + form to create one.
     ProgramDetail.jsx One program: assigned athletes, name and dates, days.
     Exercises.jsx     Every exercise with its Difficulty and Complexity (read-only).
-    Profile.jsx       The coach's name and unit (kg or lb); download all data; delete the account.
+    Profile.jsx       The coach's name and unit (kg or lb, converting on a change); download all data; delete the account.
     GetStarted.jsx    How to use the app and what the words mean.
     Privacy.jsx       Privacy Policy (public, draft). Terms.jsx is the Terms of Service.
   components/
@@ -225,7 +225,8 @@ fields as `null`, not `""`.
 - Deleting a large athlete or account can answer 202; `api.js` repeats the request until done.
 - `reps`, `rir` and `height` are whole numbers; `weight` and `body_weight` can be decimals; dates
   are `YYYY-MM-DD`.
-- `weight_unit` (`kg`, `lb` or null) only labels numbers. Nothing is ever converted.
+- `weight_unit` (`kg`, `lb` or null) is the unit numbers are stored in. Changing it
+  (`POST /me/weight-unit`) converts them; every change sends the unit on screen, and a stale one is 409.
 - The API allows GET, POST, PUT and DELETE only (CORS).
 
 ## Legal pages

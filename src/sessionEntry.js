@@ -5,7 +5,7 @@
 // unsaved until Save set or Save all stores them. A set with anything saved shows exactly
 // what is saved.
 
-import { parseEntry } from "./formHelpers.js";
+import { parseEntry, boxValue } from "./formHelpers.js";
 import { amount } from "./units.js";
 import { PERFORMED_FIELDS } from "./subsetFields.js";
 
@@ -17,7 +17,7 @@ import { PERFORMED_FIELDS } from "./subsetFields.js";
 
 export const FIELDS = /** @type {{ name: Field, label: string, whole: boolean }[]} */ (PERFORMED_FIELDS);
 
-const text = (value) => (value === null || value === undefined ? "" : String(value));
+const text = boxValue;
 
 /**
  * The athlete's last result for each subset of the lift: the first Squat set here matches

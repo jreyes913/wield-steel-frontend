@@ -26,7 +26,7 @@ function GetStarted() {
         <h4>Set your unit</h4>
         <p>
           On <Link to="/profile">Profile</Link>, choose <strong>Weights in: kg or lb</strong>. Heights
-          follow it (cm or inches). It only labels numbers: nothing you have entered is converted.
+          follow it (cm or inches). If you change unit later, the numbers you have entered are converted.
         </p>
       </section>
 
