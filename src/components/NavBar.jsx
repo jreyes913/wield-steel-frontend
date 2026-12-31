@@ -1,6 +1,6 @@
 // Navigation bar shown on every page once the coach is signed in.
 
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { confirmLeave } from "../unsaved.js";
 
 /** @param {{ signOut?: () => void }} props  signOut comes from the Authenticator in App.jsx. */
@@ -15,6 +15,8 @@ function NavBar({ signOut }) {
 
   return (
     <nav className="navbar">
+      {/* The way home, not a section, so it never gets the current-page line. */}
+      <Link to="/" className="navbar-name">Wield Steel</Link>
       <div className="navbar-group navbar-group--main">
         <NavLink to="/" className={inAthletes ? "active" : ""}>Athletes</NavLink>
         <NavLink to="/programs">Programs</NavLink>

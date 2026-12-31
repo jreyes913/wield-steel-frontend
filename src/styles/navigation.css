@@ -23,6 +23,16 @@
   align-items: center;
 }
 
+/* The app's name: a link home at the start of the bar. */
+.navbar a.navbar-name {
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: 700;
+  white-space: nowrap;
+
+  color: var(--color-text);
+}
+
 /* Pushes the account group to the right edge of the bar. */
 .navbar-group--account {
   flex: 1;
@@ -82,6 +92,11 @@
     gap: 0;
 
     padding: var(--space-1) var(--space-2);
+  }
+
+  /* On a phone the name has a row of its own, above the two rows of links. */
+  .navbar a.navbar-name {
+    justify-self: start;
   }
 
   .navbar-group {
